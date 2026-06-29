@@ -38,7 +38,7 @@ function extractAllStrings(arg0, tmp1 = 0, tmp2 = 0) {
       continue;
     }
     const tmp12 = tmp02.toString("utf8");
-    // eslint-disable-next-line no-control-regex -- 故意匹配 \t\n\r 以统计文本字符占比
+    // eslint-disable-next-line no-control-regex -- Intentionally matching \t\n\r to count text character ratio
     const tmp22 = (tmp12.match(/[\x09\x0a\x0d\x20-\x7e]/g) || []).length;
     const tmp32 = tmp22 / (tmp12.length || 1);
     if (tmp12.length > 5 && tmp32 >= 0.8) {
@@ -165,7 +165,7 @@ function callAnthropicAPI(arg0, arg1, retryCount = 0) {
           if (arg02.statusCode !== 200) {
             console.error("  [completions] API error " + arg02.statusCode + ": " + tmp12.slice(0, 200));
 
-            // 判断是否应该重试
+            // Determine if retry is needed
             if (shouldRetryCompletionRequest(arg02.statusCode, null, retryCount)) {
               retryCompletionRequest(arg0, arg1, retryCount, arg02.statusCode, null, fn);
             } else {
@@ -192,7 +192,7 @@ function callAnthropicAPI(arg0, arg1, retryCount = 0) {
         console.warn("  [completions] API timeout after " + tmp8 + "ms");
         tmp11.destroy();
 
-        // 超时错误：判断是否应该重试
+        // Timeout error: determine if retry is needed
         const timeoutError = { code: "ETIMEDOUT", timeout: true };
         if (shouldRetryCompletionRequest(0, timeoutError, retryCount)) {
           retryCompletionRequest(arg0, arg1, retryCount, 0, timeoutError, fn);
@@ -202,7 +202,7 @@ function callAnthropicAPI(arg0, arg1, retryCount = 0) {
       });
       tmp11.on("error", arg02 => {
         if (arg02.message.includes("socket hang up") || arg02.message.includes("ECONNRESET")) {
-          // 连接错误：判断是否应该重试
+          // Connection error: determine if retry is needed
           if (shouldRetryCompletionRequest(0, arg02, retryCount)) {
             retryCompletionRequest(arg0, arg1, retryCount, 0, arg02, fn);
           } else {
@@ -212,7 +212,7 @@ function callAnthropicAPI(arg0, arg1, retryCount = 0) {
         }
         console.error("  [completions] API request error: " + arg02.message);
 
-        // 其他网络错误：判断是否应该重试
+        // Other network errors: determine if retry is needed
         if (shouldRetryCompletionRequest(0, arg02, retryCount)) {
           retryCompletionRequest(arg0, arg1, retryCount, 0, arg02, fn);
         } else {
@@ -226,20 +226,20 @@ function callAnthropicAPI(arg0, arg1, retryCount = 0) {
   });
 }
 
-// 判断是否应该重试 Completion 请求
+// Determine if the Completion request should be retried
 function shouldRetryCompletionRequest(statusCode, error, retryCount) {
-  const MAX_RETRIES = parseInt(process.env.MAX_COMPLETION_RETRIES || "2", 10); // Completion 重试次数较少
+  const MAX_RETRIES = parseInt(process.env.MAX_COMPLETION_RETRIES || "2", 10); // Fewer retries for Completion
 
-  // 超过最大重试次数
+  // Exceeded maximum retry count
   if (retryCount >= MAX_RETRIES) {
     return false;
   }
 
-  // 使用通用的重试判断逻辑
+  // Use common retry logic
   return isRetriableError(error, statusCode);
 }
 
-// 重试 Completion 请求
+// Retry Completion request
 function retryCompletionRequest(arg0, arg1, currentRetryCount, statusCode, error, resolve) {
   const nextRetryCount = currentRetryCount + 1;
   const isTimeout = isTimeoutError(error);
@@ -248,7 +248,6 @@ function retryCompletionRequest(arg0, arg1, currentRetryCount, statusCode, error
   const errorDesc = error?.code || error?.message || `HTTP ${statusCode}`;
   const MAX_RETRIES = parseInt(process.env.MAX_COMPLETION_RETRIES || "2", 10);
   console.log(`  ↩️  [completions] Retry ${nextRetryCount}/${MAX_RETRIES} after ${delay}ms (${errorDesc})`);
-
   setTimeout(() => {
     callAnthropicAPI(arg0, arg1, nextRetryCount).then(resolve);
   }, delay);
@@ -284,7 +283,7 @@ export async function handleGetCompletions(arg0, arg1, arg2) {
     } else if (tmp0.wireType === 2) {
       const tmp02 = tmp0.value;
       const tmp1 = tmp02.toString("utf8");
-      // eslint-disable-next-line no-control-regex -- 故意匹配 \t\n\r 以统计文本字符占比
+      // eslint-disable-next-line no-control-regex -- Intentionally matching \t\n\r to calculate text character ratio
       const tmp2 = (tmp1.match(/[\x09\x0a\x0d\x20-\x7e]/g) || []).length;
       const tmp32 = tmp2 / (tmp02.length || 1);
       if (tmp32 >= 0.85) {
@@ -328,4 +327,5 @@ export async function handleGetCompletions(arg0, arg1, arg2) {
     "content-length": tmp11.length
   });
   arg1.end(tmp11);
+}
 }

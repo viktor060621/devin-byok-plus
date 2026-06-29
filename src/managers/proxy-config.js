@@ -1,6 +1,6 @@
 /**
- * Proxy 配置管理
- * 处理配置文件的读取、写入和迁移
+ * Proxy Configuration Management
+ * Handles reading, writing, and migration of configuration files
  */
 
 'use strict';
@@ -10,7 +10,7 @@ const path = require('path');
 const os = require('os');
 
 /**
- * 端口解析和验证
+ * Port parsing and validation
  */
 function parsePort(value, defaultPort) {
   const num = Number.parseInt(String(value || ''), 10);
@@ -21,21 +21,21 @@ function parsePort(value, defaultPort) {
 }
 
 /**
- * 获取 Hybrid 端口
+ * Get Hybrid port
  */
 function getHybridPort(config) {
   return parsePort(config?.HYBRID_PORT, 3006);
 }
 
 /**
- * 获取 Inference 端口
+ * Get Inference port
  */
 function getInferencePort(config) {
   return parsePort(config?.INFERENCE_PORT, 3001);
 }
 
 /**
- * 从配置中提取端口
+ * Extract ports from configuration
  */
 function portsFromConfig(config) {
   return {
@@ -45,7 +45,7 @@ function portsFromConfig(config) {
 }
 
 /**
- * 去除 URL 协议前缀
+ * Remove URL protocol prefix
  */
 function stripProtocol(url) {
   return String(url || '')
@@ -54,7 +54,7 @@ function stripProtocol(url) {
 }
 
 /**
- * 规范化系统提示词路径
+ * Normalize system prompt path value
  */
 function normalizeSystemPromptPathValue(rawPath) {
   if (!rawPath) return '';
@@ -62,12 +62,12 @@ function normalizeSystemPromptPathValue(rawPath) {
   const normalized = String(rawPath).trim();
   if (!normalized) return '';
 
-  // 展开用户目录
+  // Expand user directory
   if (normalized.startsWith('~/')) {
     return path.join(os.homedir(), normalized.slice(2));
   }
 
-  // 展开环境变量
+  // Expand environment variables
   if (normalized.startsWith('$')) {
     const match = normalized.match(/^\$([A-Z_][A-Z0-9_]*)(.*)/i);
     if (match) {
@@ -84,7 +84,7 @@ function normalizeSystemPromptPathValue(rawPath) {
 }
 
 /**
- * 获取完成超时时间（毫秒）
+ * Get completion timeout (milliseconds)
  */
 function getCompletionTimeoutMs(config) {
   const val = config?.COMPLETION_TIMEOUT_MS;
@@ -92,11 +92,11 @@ function getCompletionTimeoutMs(config) {
   if (Number.isInteger(num) && num >= 1000 && num <= 600000) {
     return num;
   }
-  return 120000; // 默认 2 分钟
+  return 120000; // Default 2 minutes
 }
 
 /**
- * 获取系统提示词配置路径
+ * Get system prompt configuration path
  */
 function getSystemPromptConfigPath(config) {
   const raw = config?.SYSTEM_PROMPT_PATH || '';
@@ -104,13 +104,13 @@ function getSystemPromptConfigPath(config) {
 }
 
 /**
- * 解析系统提示词的实际路径
+ * Resolve the actual path of the system prompt
  */
 function getResolvedSystemPromptPath(config) {
   const configPath = getSystemPromptConfigPath(config);
   if (!configPath) return '';
 
-  // 如果是绝对路径且文件存在
+  // If it is an absolute path and the file exists
   if (path.isAbsolute(configPath) && fs.existsSync(configPath)) {
     return configPath;
   }
@@ -119,7 +119,7 @@ function getResolvedSystemPromptPath(config) {
 }
 
 /**
- * 读取 .env 配置文件
+ * Read .env configuration file
  */
 function readEnvConfig(envFilePath) {
   if (!fs.existsSync(envFilePath)) {
@@ -141,7 +141,7 @@ function readEnvConfig(envFilePath) {
         const key = match[1];
         let value = match[2].trim();
 
-        // 去除引号
+        // Remove quotes
         if ((value.startsWith('"') && value.endsWith('"')) ||
             (value.startsWith("'") && value.endsWith("'"))) {
           value = value.slice(1, -1);
@@ -159,7 +159,7 @@ function readEnvConfig(envFilePath) {
 }
 
 /**
- * 写入 .env 配置文件
+ * Write .env configuration file
  */
 function writeEnvConfig(envFilePath, config) {
   const lines = ['# Devin BYOK Plus Configuration', '# Auto-generated', ''];
@@ -171,14 +171,14 @@ function writeEnvConfig(envFilePath, config) {
       continue;
     }
 
-    // 如果值包含特殊字符，加引号
+    // If the value contains special characters, add quotes
     const needsQuotes = /[\s"'$#\\]/.test(String(value));
     const quotedValue = needsQuotes ? `"${String(value).replace(/"/g, '\\"')}"` : value;
 
     lines.push(`${key}=${quotedValue}`);
   }
 
-  lines.push(''); // 末尾空行
+  lines.push(''); // Empty line at the end
 
   try {
     fs.writeFileSync(envFilePath, lines.join('\n'), 'utf-8');
@@ -190,12 +190,12 @@ function writeEnvConfig(envFilePath, config) {
 }
 
 /**
- * 构建运行时配置补丁
+ * Build runtime configuration patch
  */
 function buildRuntimeConfigPatch(config) {
   const patch = {};
 
-  // 端口配置
+  // Port configuration
   if (config.HYBRID_PORT) {
     patch.HYBRID_PORT = String(config.HYBRID_PORT);
   }
@@ -203,7 +203,7 @@ function buildRuntimeConfigPatch(config) {
     patch.INFERENCE_PORT = String(config.INFERENCE_PORT);
   }
 
-  // API 配置
+  // API configuration
   if (config.BYOK_1_HOST) {
     patch.BYOK_1_HOST = stripProtocol(config.BYOK_1_HOST);
   }
@@ -224,12 +224,12 @@ function buildRuntimeConfigPatch(config) {
     patch.BYOK_2_MODEL = config.BYOK_2_MODEL;
   }
 
-  // 超时配置
+  // Timeout configuration
   if (config.COMPLETION_TIMEOUT_MS) {
     patch.COMPLETION_TIMEOUT_MS = String(config.COMPLETION_TIMEOUT_MS);
   }
 
-  // 系统提示词配置
+  // System prompt configuration
   if (config.SYSTEM_PROMPT_PATH) {
     patch.SYSTEM_PROMPT_PATH = config.SYSTEM_PROMPT_PATH;
   }

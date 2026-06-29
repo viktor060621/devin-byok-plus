@@ -1,4 +1,4 @@
-# 开发工具和配置
+# Development tools and configuration
 .vscode/**
 .vscode-test/**
 .idea/**
@@ -6,44 +6,44 @@
 .gitignore
 .claude/**
 
-# 源代码(仅保留构建产物)
+# Source code (keep only build artifacts)
 src/**
 !src/extension.js
 !src/**/*.js
-# 运行时需要的 HTML 模板（sidebarTemplate 通过 fs.readFileSync 加载）
+# Runtime HTML templates needed (sidebarTemplate loads via fs.readFileSync)
 !src/views/templates/**/*.html
 
-# 构建输出(保留 dist,排除 build 中的 .vsix)
+# Build output (keep dist, exclude .vsix in build)
 build/*.vsix
 
-# 依赖
+# Dependencies
 node_modules/**
 
-# 测试和开发文件
+# Test and development files
 test/**
 _deob_test/
 **/captures/**
 
-# 临时文件
+# Temporary files
 **/.DS_Store
 **/.env
 *.log
 
-# 开发脚本和文档
+# Development scripts and documentation
 scripts/**
 package.sh
 docs/**
 
-# 证书和调试文件（proxy-scripts 目录保留，但排除敏感文件）
+# Certificates and debug files (proxy-scripts directory kept, but exclude sensitive files)
 proxy-scripts/certs/
 proxy-scripts/debug/
 proxy-scripts/node_modules/
 
-# 保留以下文件：
+# Files to keep:
 # - README.md
 # - LICENSE.txt
 # - CHANGELOG.md
 # - package.json
-# - src/extension.js 及所有 src 下的 .js 文件
+# - src/extension.js and all .js files under src
 # - resources/**
-# - proxy-scripts/** (除了 certs/ debug/ node_modules/)
+# - proxy-scripts/** (except certs/ debug/ node_modules/)

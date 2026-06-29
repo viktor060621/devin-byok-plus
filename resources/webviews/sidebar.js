@@ -74,7 +74,7 @@
       tmp4.classList.add(arg1);
       tmp2.set(arg0, setTimeout(() => fn7(arg0, null, ""), arg1 === "success" ? 1600 : 3500));
     } else if (arg1 === "busy") {
-      tmp2.set(arg0, setTimeout(() => fn7(arg0, "error", "请求超时，请稍后重试或查看日志"), arg3 || 30000));
+      tmp2.set(arg0, setTimeout(() => fn7(arg0, "error", "Request timed out, please try again later or check the logs"), arg3 || 30000));
     }
     tmp5.textContent = arg2 || "";
   }
@@ -123,7 +123,7 @@
     const tmp12 = Array.isArray(arg0.patches) ? arg0.patches : [];
     const tmp22 = tmp12.filter(arg02 => arg02 && arg02.status === "applied").length;
     const tmp32 = tmp12.length > 0 && tmp22 === tmp12.length;
-    fn8(fn4("patchBadge"), tmp32, tmp32 ? "已就绪" : "需安装");
+    fn8(fn4("patchBadge"), tmp32, tmp32 ? "Ready" : "Install Required");
     if (arg0.path) {
       tmp1 = arg0.path;
     } else {
@@ -131,7 +131,7 @@
     }
     const tmp4 = fn4("patchPathDisplay");
     if (tmp4) {
-      tmp4.innerHTML = arg0.path ? "<b>补丁路径</b> " + fn6(arg0.path) : "<b>补丁路径</b> 自动检测失败；非默认安装请点\"选择路径\"";
+      tmp4.innerHTML = arg0.path ? "<b>Patch Path</b> " + fn6(arg0.path) : "<b>Patch Path</b> Auto-detection failed; for non-default installations, please click \\"Select Path\\"";
     }
   }
   function fn13(arg0, arg1) {
@@ -168,9 +168,9 @@
     return null;
   }
   const tmp20 = {
-    claude: [["", "关闭 · 不启用思考"], ["low", "低 · budget 5k / adaptive"], ["medium", "中 · 推荐平衡"], ["high", "高 · 复杂分析/代码"], ["xhigh", "极高 · Opus 4.7/4.8"], ["max", "Max · Claude 最深思考"]],
-    gpt: [["", "关闭 · 不启用 reasoning"], ["low", "低 · reasoning.effort=low"], ["medium", "中 · reasoning.effort=medium"], ["high", "高 · reasoning.effort=high"], ["xhigh", "极高 · reasoning.effort=xhigh"]],
-    gemini: [["", "默认 · medium（API 默认，不覆盖）"], ["minimal", "Minimal · 最低思考 / 最低延迟"], ["low", "Low · 速度优先"], ["medium", "Medium · 推荐平衡"], ["high", "High · 最深推理"]]
+    claude: [["", "Off · Disable thinking"], ["low", "Low · budget 5k / adaptive"], ["medium", "Medium · Recommended balance"], ["high", "High · Complex analysis/code"], ["xhigh", "Extra High · Opus 4.7/4.8"], ["max", "Max · Claude deepest thinking"]],
+    gpt: [["", "Off · Disable reasoning"], ["low", "Low · reasoning.effort=low"], ["medium", "Medium · reasoning.effort=medium"], ["high", "High · reasoning.effort=high"], ["xhigh", "Extra High · reasoning.effort=xhigh"]],
+    gemini: [["", "Default · medium (API default, no override)"], ["minimal", "Minimal · Lowest thinking / Lowest latency"], ["low", "Low · Speed priority"], ["medium", "Medium · Recommended balance"], ["high", "High · Deepest reasoning"]]
   };
   function fn16(arg0) {
     if (arg0 === "gpt") {
@@ -182,7 +182,7 @@
     if (arg0 === "claude") {
       return "Claude · adaptive / budget_tokens";
     }
-    return "思考强度";
+    return "Thinking Intensity";
   }
   function fn17(arg0, arg1) {
     if (!arg0) {
@@ -304,7 +304,7 @@
     if (arg1) {
       fn13("cfgHybridPort", arg1.hybridPort || "3006");
       fn13("cfgInferencePort", arg1.inferencePort || "3001");
-      fn8(fn4("proxyRunBadge"), !!arg1.running, arg1.running ? "运行中" : "已停止");
+      fn8(fn4("proxyRunBadge"), !!arg1.running, arg1.running ? "Running" : "Stopped");
     }
     fn20();
   }
@@ -317,7 +317,7 @@
     const tmp32 = document.createElement("div");
     tmp32.className = "guide-block";
     tmp32.style.marginBottom = "10px";
-    tmp32.innerHTML = "<div class=\"card-head collapsible-head collapsed\" style=\"margin-bottom:6px;padding:0\" data-ws-toggle=\"advancedRouteBody\"><span>高级路由</span><span class=\"badge badge-warn ml-auto mr-1\">可选</span></div><div id=\"advancedRouteBody\" class=\"hidden\"><div class=\"fg\"><label>Anthropic API Path</label></div><div class=\"fg\"><label>OpenAI API Path</label></div><div class=\"guide-note\">GPT 默认先走 <code>/v1/responses</code>；网关不支持时会回退 <code>/v1/chat/completions</code>。如网关明确只支持旧接口，可在这里直接填写。</div></div>";
+    tmp32.innerHTML = "<div class=\"card-head collapsible-head collapsed\" style=\"margin-bottom:6px;padding:0\" data-ws-toggle=\"advancedRouteBody\"><span>Advanced Routing</span><span class=\"badge badge-warn ml-auto mr-1\">Optional</span></div><div id=\"advancedRouteBody\" class=\"hidden\"><div class=\"fg\"><label>Anthropic API Path</label></div><div class=\"fg\"><label>OpenAI API Path</label></div><div class=\"guide-note\">GPT defaults to <code>/v1/responses</code>; falls back to <code>/v1/chat/completions</code> when gateway does not support it. If the gateway only supports the legacy endpoint, you can specify it here.</div></div>";
     const tmp4 = fn4("cfgMaxTokens");
     const tmp5 = tmp4 && tmp4.parentElement && tmp4.parentElement.parentElement;
     const tmp6 = tmp5 && tmp5.parentElement || tmp22.parentElement;
@@ -331,7 +331,7 @@
     tmp12.type = "text";
     tmp12.placeholder = "/v1/messages";
     tmp22.type = "text";
-    tmp22.placeholder = "/v1/responses 或 /v1/chat/completions";
+    tmp22.placeholder = "/v1/responses or /v1/chat/completions";
     if (tmp8 && tmp8[0]) {
       tmp8[0].appendChild(tmp12);
     }
@@ -359,7 +359,7 @@
       name: tmp32
     }].concat(tmp4) : tmp4;
     const tmp7 = Array.from(arg0.options).map(arg02 => arg02.value + "\0" + (arg02.textContent || "")).join("");
-    const tmp8 = tmp6.length ? tmp6.map(arg02 => fn21(arg02) + "\0" + (fn22(arg02) || fn21(arg02))).join("") : (tmp32 || "") + "\0" + (tmp32 ? tmp32 : "请先加载模型列表");
+    const tmp8 = tmp6.length ? tmp6.map(arg02 => fn21(arg02) + "\0" + (fn22(arg02) || fn21(arg02))).join("") : (tmp32 || "") + "\0" + (tmp32 ? tmp32 : "Please load model list first");
     if (tmp7 === tmp8) {
       if (tmp32 && arg0.value !== tmp32) {
         arg0.value = tmp32;
@@ -370,7 +370,7 @@
     if (!tmp6.length) {
       const tmp02 = document.createElement("option");
       tmp02.value = tmp32 || "";
-      tmp02.textContent = tmp32 ? tmp32 : "请先加载模型列表";
+      tmp02.textContent = tmp32 ? tmp32 : "Please load model list first";
       tmp02.selected = true;
       arg0.appendChild(tmp02);
       return;
@@ -500,7 +500,7 @@
     }
     fn3(tmp12);
     if (tmp32) {
-      tmp32.textContent = "正在加载模型...";
+      tmp32.textContent = "Loading models...";
       tmp32.style.color = "#34d399";
     }
     fn20();
@@ -524,10 +524,10 @@
       fn25(tmp4, tmp8 ? tmp7[tmp32].options : [], tmp9);
       fn3(tmp32);
       if (tmp5) {
-        tmp5.textContent = "加载失败：" + arg1;
+        tmp5.textContent = "Load failed: " + arg1;
         tmp5.style.color = "#f87171";
       }
-      fn7("config", "error", "BYOK #" + tmp32 + " 加载模型失败：" + arg1);
+      fn7("config", "error", "BYOK #" + tmp32 + " Failed to load models: " + arg1);
       return;
     }
     tmp7[tmp32].options = fn30(arg0);
@@ -538,10 +538,10 @@
     fn3(tmp32);
     const tmp10 = tmp7[tmp32].options.length;
     if (tmp5) {
-      tmp5.textContent = tmp10 ? "已加载 " + tmp10 + " 个模型" : "未获取到模型列表，请检查 API Key 或网关";
+      tmp5.textContent = tmp10 ? "Loaded " + tmp10 + " models" : "Failed to get model list, please check API Key or gateway";
       tmp5.style.color = tmp10 ? "#34d399" : "#fbbf24";
     }
-    fn7("config", tmp10 ? "success" : "error", tmp10 ? "BYOK #" + tmp32 + " 已加载 " + tmp10 + " 个模型" : "BYOK #" + tmp32 + " 未获取到模型列表");
+    fn7("config", tmp10 ? "success" : "error", tmp10 ? "BYOK #" + tmp32 + " Loaded " + tmp10 + " models" : "BYOK #" + tmp32 + " Failed to get model list");
     fn20();
   }
   function fn33(arg0) {
@@ -550,7 +550,7 @@
       return;
     }
     const tmp22 = !!arg0.ok;
-    tmp12.innerHTML = "<span class=\"badge " + (tmp22 ? "badge-ok" : "badge-error") + "\">" + (tmp22 ? "通过" : "失败") + "</span> " + fn6(arg0.model || "--") + " · " + fn6(arg0.detail || "");
+    tmp12.innerHTML = "<span class=\"badge " + (tmp22 ? "badge-ok" : "badge-error") + "\">" + (tmp22 ? "Pass" : "Fail") + "</span> " + fn6(arg0.model || "--") + " · " + fn6(arg0.detail || "");
     tmp12.classList.remove("hidden");
   }
   function fn34(arg0) {
@@ -568,11 +568,11 @@
     const tmp4 = tmp22.filter(arg02 => arg02 && arg02.status === "warning").length;
     const tmp5 = tmp22.some(arg02 => arg02 && arg02.fixable && arg02.status !== "ok");
     const tmp6 = tmp32 > 0 ? "badge-error" : tmp4 > 0 ? "badge-warn" : "badge-ok";
-    const tmp7 = tmp32 > 0 ? "错误 " + tmp32 : tmp4 > 0 ? "警告 " + tmp4 : "通过";
+    const tmp7 = tmp32 > 0 ? "Error " + tmp32 : tmp4 > 0 ? "Warning " + tmp4 : "Pass";
     const tmp8 = {
-      ok: "正常",
-      warning: "警告",
-      error: "异常"
+      ok: "Normal",
+      warning: "Warning",
+      error: "Abnormal"
     };
     const tmp9 = {
       ok: "badge-ok",
@@ -581,10 +581,10 @@
     };
     const tmp10 = tmp22.map(arg02 => {
       const tmp13 = arg02 && arg02.status || "warning";
-      return "<div class=\"env-check-item\">\n        <div class=\"env-check-top\"><span>" + fn6(arg02 && arg02.name) + "</span><span class=\"badge " + (tmp9[tmp13] || "badge-warn") + "\">" + (tmp8[tmp13] || "未知") + "</span></div>\n        <div class=\"env-check-detail\">" + fn6(arg02 && arg02.detail) + "</div>\n        " + (arg02 && arg02.fixable && tmp13 !== "ok" ? "<div class=\"env-check-fix\">可一键修复</div>" : "") + "\n      </div>";
+      return "<div class=\"env-check-item\">\n        <div class=\"env-check-top\"><span>" + fn6(arg02 && arg02.name) + "</span><span class=\"badge " + (tmp9[tmp13] || "badge-warn") + "\">" + (tmp8[tmp13] || "Unknown") + "</span></div>\n        <div class=\"env-check-detail\">" + fn6(arg02 && arg02.detail) + "</div>\n        " + (arg02 && arg02.fixable && tmp13 !== "ok" ? "<div class=\"env-check-fix\">One-click repair available</div>" : "") + "\n      </div>";
     }).join("");
-    const tmp11 = tmp5 ? "<button type=\"button\" class=\"btn btn-p sm\" data-ws-action=\"repairEnvironment\">一键修复</button>" : "";
-    const tmp122 = "<button type=\"button\" class=\"btn btn-s sm\" data-ws-action=\"probeModelLink\">链路探测</button>";
+    const tmp11 = tmp5 ? "<button type=\"button\" class=\"btn btn-p sm\" data-ws-action=\"repairEnvironment\">One-click Repair</button>" : "";
+    const tmp122 = "<button type=\"button\" class=\"btn btn-s sm\" data-ws-action=\"probeModelLink\">Link Probe</button>";
     tmp12.innerHTML = "<div class=\"env-check-head\"><span>" + fn6(arg0.checkedAt || "") + "</span><span class=\"badge " + tmp6 + "\">" + tmp7 + "</span></div><div class=\"env-check-list\">" + tmp10 + "</div><div class=\"env-check-actions\">" + tmp11 + tmp122 + "</div><div id=\"modelProbeResult\" class=\"env-check-probe hidden\"></div>";
     tmp12.classList.remove("hidden");
   }
@@ -597,7 +597,7 @@
     const tmp32 = fn4("statRequests");
     const tmp4 = fn4("proxyControlButtons");
 
-    // 更新控制状态页的统计信息
+    // Update statistics on the control status page
     if (tmp12) {
       tmp12.textContent = String(arg0.hybridPort || "--");
     }
@@ -608,13 +608,13 @@
       tmp32.textContent = String(arg0.requestCount || 0);
     }
     if (tmp4) {
-      const tmp02 = (arg0.running ? "<button type=\"button\" class=\"btn btn-d\" data-ws-action=\"stopProxy\">停止代理</button>" : "<button type=\"button\" class=\"btn btn-p\" data-ws-action=\"startProxy\" data-ws-mode=\"both\">一键启动</button>") + "<button type=\"button\" class=\"btn btn-s sm\" data-ws-action=\"saveConfig\">仅保存配置</button><button type=\"button\" class=\"btn btn-s sm\" data-ws-action=\"maintenanceTools\">维护工具</button>";
+      const tmp02 = (arg0.running ? "<button type=\"button\" class=\"btn btn-d\" data-ws-action=\"stopProxy\">Stop Proxy</button>" : "<button type=\"button\" class=\"btn btn-p\" data-ws-action=\"startProxy\" data-ws-mode=\"both\">One-click Start</button>") + "<button type=\"button\" class=\"btn btn-s sm\" data-ws-action=\"saveConfig\">Save Config Only</button><button type=\"button\" class=\"btn btn-s sm\" data-ws-action=\"maintenanceTools\">Maintenance Tools</button>";
       if (tmp4.innerHTML !== tmp02) {
         tmp4.innerHTML = tmp02;
       }
     }
 
-    // 更新全局状态栏
+    // Update global status bar
     const statusBar = fn4("globalStatusBar");
     if (statusBar) {
       const statusDot = statusBar.querySelector(".status-dot");
@@ -622,27 +622,27 @@
       const statusInfoContainer = statusBar.querySelectorAll(".status-info");
       const actionButton = statusBar.querySelector("button");
 
-      // 更新状态点
+      // Update status dot
       if (statusDot) {
         statusDot.classList.toggle("running", arg0.running);
         statusDot.classList.toggle("stopped", !arg0.running);
       }
 
-      // 更新状态文本
+      // Update status text
       if (statusIndicator) {
         const statusText = statusIndicator.querySelector(".font-bold");
         if (statusText) {
-          statusText.textContent = arg0.running ? "运行中" : "已停止";
+          statusText.textContent = arg0.running ? "Running" : "Stopped";
         }
       }
 
-      // 重新渲染整个状态栏（简化版）
+      // Re-render the entire status bar (simplified version)
       const statusHtml = `
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center flex-wrap gap-x-3 gap-y-1 min-w-0">
             <div class="status-indicator">
               <span class="status-dot ${arg0.running ? 'running' : 'stopped'}"></span>
-              <span class="font-bold">${arg0.running ? '运行中' : '已停止'}</span>
+              <span class="font-bold">${arg0.running ? 'Running' : 'Stopped'}</span>
             </div>
             ${arg0.running ? `
               <span class="status-info">
@@ -652,10 +652,10 @@
                 Inference: <span class="status-value">${arg0.inferencePort}</span>
               </span>
               <span class="status-info">
-                请求: <span class="status-value">${arg0.requestCount}</span>
+                Requests: <span class="status-value">${arg0.requestCount}</span>
               </span>
               <span class="status-info">
-                运行: <span class="status-value">${fn28(arg0.uptime)}</span>
+                Uptime: <span class="status-value">${fn28(arg0.uptime)}</span>
               </span>
             ` : ''}
           </div>
@@ -664,13 +664,13 @@
               <button type="button" class="btn btn-d"
                       data-ws-action="stopProxy"
                       style="min-height: 24px; padding: 4px 12px; font-size: 10px;">
-                停止
+                Stop
               </button>
             ` : `
               <button type="button" class="btn btn-p"
                       data-ws-action="startProxy" data-ws-mode="both"
                       style="min-height: 24px; padding: 4px 12px; font-size: 10px;">
-                启动
+                Start
               </button>
             `}
           </div>
@@ -692,7 +692,7 @@
   }
   function tmp43() {}
   document.addEventListener("click", arg0 => {
-    // 标签页切换
+    // Tab switching
     const tabBtn = arg0.target && arg0.target.closest ? arg0.target.closest(".tab-btn") : null;
     if (tabBtn) {
       const tabId = tabBtn.getAttribute("data-tab");
@@ -713,44 +713,44 @@
     }
     const tmp32 = tmp22.getAttribute("data-ws-action");
     if (tmp32 === "startProxy") {
-      fn7("proxy", "busy", "正在启动代理...");
+      fn7("proxy", "busy", "Starting proxy...");
       fn5("startProxy", {
         mode: tmp22.getAttribute("data-ws-mode") || "both",
         config: fn27()
       });
     } else if (tmp32 === "stopProxy") {
-      fn7("proxy", "busy", "正在停止代理...");
+      fn7("proxy", "busy", "Stopping proxy...");
       fn5("stopProxy");
     } else if (tmp32 === "saveConfig") {
-      fn7("config", "busy", "正在保存配置...");
+      fn7("config", "busy", "Saving configuration...");
       fn5("saveConfig", {
         config: fn27()
       });
     } else if (tmp32 === "maintenanceTools") {
-      fn7("config", "busy", "请选择维护操作...");
+      fn7("config", "busy", "Please select a maintenance operation...");
       fn5("maintenanceTools");
     } else if (tmp32 === "clearCache") {
-      fn7("config", "busy", "准备清理缓存...");
+      fn7("config", "busy", "Preparing to clear cache...");
       fn5("clearCache");
     } else if (tmp32 === "forceRestartLanguageServer") {
-      fn7("config", "busy", "正在强制重启 LS...");
+      fn7("config", "busy", "Force restarting LS...");
       fn5("forceRestartLanguageServer");
     } else if (tmp32 === "checkEnvironment") {
-      fn7("config", "busy", "正在检测环境...");
+      fn7("config", "busy", "Checking environment...");
       fn5("checkEnvironment");
     } else if (tmp32 === "exportDiagnostics") {
-      fn7("config", "busy", "正在生成诊断报告...");
+      fn7("config", "busy", "Generating diagnostic report...");
       fn5("exportDiagnostics");
     } else if (tmp32 === "repairEnvironment") {
-      fn7("config", "busy", "正在修复环境...");
+      fn7("config", "busy", "Repairing environment...");
       fn5("repairEnvironment");
     } else if (tmp32 === "probeModelLink") {
       const tmp02 = fn4("modelProbeResult");
       if (tmp02) {
-        tmp02.textContent = "正在探测当前默认模型链路...";
+        tmp02.textContent = "Probing current default model link...";
         tmp02.classList.remove("hidden");
       }
-      fn7("config", "busy", "正在探测模型链路...");
+      fn7("config", "busy", "Probing model link...");
       fn5("probeModelLink", {
         config: fn27()
       });
@@ -758,7 +758,7 @@
       const tmp02 = fn2(Number(tmp22.getAttribute("data-ws-slot") || "1"));
       const tmp13 = (tmp22.getAttribute("data-ws-source") || "claude").toLowerCase();
       const tmp14 = tmp13 === "codex" ? "GPT/Codex" : "Claude";
-      fn7("config", "busy", "正在读取 " + tmp14 + " 用户配置...");
+      fn7("config", "busy", "Reading " + tmp14 + " user configuration...");
       fn5("importExternalConfig", {
         slot: tmp02,
         source: tmp13
@@ -768,11 +768,11 @@
       const tmp13 = fn11(tmp02).trim();
       const tmp23 = fn10(tmp02).trim();
       if (!tmp13) {
-        fn7("config", "error", "请先填写 BYOK #" + tmp02 + " 的 API Key");
+        fn7("config", "error", "Please fill in the API Key for BYOK #" + tmp02 + " first");
         return;
       }
       fn31(tmp02);
-      fn7("config", "busy", "正在加载 BYOK #" + tmp02 + " 模型...", 45000);
+      fn7("config", "busy", "Loading BYOK #" + tmp02 + " models...", 45000);
       const tmp33 = {
         slot: tmp02,
         apiKey: tmp13,
@@ -780,32 +780,32 @@
       };
       fn5("fetchModels", tmp33);
     } else if (tmp32 === "openPromptTemplates") {
-      fn7("config", "busy", "请选择提示词模板...");
+      fn7("config", "busy", "Please select a prompt template...");
       fn5("openPromptTemplates");
     } else if (tmp32 === "openSystemPrompt") {
-      fn7("config", "busy", "正在启用并打开自定义提示词...");
+      fn7("config", "busy", "Enabling and opening custom prompt...");
       fn5("openSystemPrompt", {
         path: (fn4("cfgSysPromptPath") || {}).value || ""
       });
     } else if (tmp32 === "applyPatch") {
-      fn7("patch", "busy", "正在应用补丁...");
+      fn7("patch", "busy", "Applying patch...");
       fn5("applyPatch", {
         apiUrl: (fn4("patchApiUrl") || {}).value || "",
         inferenceUrl: (fn4("patchInferenceUrl") || {}).value || "",
         extJsPath: tmp1 || undefined
       });
     } else if (tmp32 === "revertPatch") {
-      fn7("patch", "busy", "正在还原补丁...");
+      fn7("patch", "busy", "Reverting patch...");
       fn5("revertPatch");
     } else if (tmp32 === "refreshPatchStatus") {
-      fn7("patch", "busy", "正在刷新补丁状态...");
+      fn7("patch", "busy", "Refreshing patch status...");
       fn5("refreshPatchStatus");
     } else if (tmp32 === "locateExtJs") {
-      fn7("patch", "busy", "请选择 Devin Desktop 的 extension.js...");
+      fn7("patch", "busy", "Please select extension.js for Devin Desktop...");
       fn5("locateExtJs");
     } else if (tmp32 === "clearExtJsPath") {
       tmp1 = "";
-      fn7("patch", "busy", "正在切回自动检测...");
+      fn7("patch", "busy", "Switching back to auto-detection...");
       fn5("clearExtJsPath");
     } else if (tmp32 === "reloadIdeWindow") {
       fn5("reloadIdeWindow");
@@ -840,10 +840,10 @@
       const tmp03 = tmp13.dataset.paused === "true";
       if (tmp03) {
         tmp13.dataset.paused = "false";
-        tmp02.textContent = "暂停";
+        tmp02.textContent = "Pause";
       } else {
         tmp13.dataset.paused = "true";
-        tmp02.textContent = "继续";
+        tmp02.textContent = "Resume";
       }
     }
   });
@@ -864,9 +864,9 @@
       }
       fn20();
     } else if (tmp12.id === "cfgByok1Host" || tmp12.id === "cfgByok2Host") {
-      fn9("Base URL 已修改，请重新加载模型", tmp12.id === "cfgByok2Host" ? 2 : 1);
+      fn9("Base URL modified, please reload models", tmp12.id === "cfgByok2Host" ? 2 : 1);
     } else if (tmp12.id === "cfgByok1Key" || tmp12.id === "cfgByok2Key") {
-      fn9("API Key 已修改，请重新加载模型", tmp12.id === "cfgByok2Key" ? 2 : 1);
+      fn9("API Key modified, please reload models", tmp12.id === "cfgByok2Key" ? 2 : 1);
     }
   });
   document.addEventListener("input", arg0 => {
@@ -882,7 +882,7 @@
       fn24(tmp12.config, tmp12.proxy);
       fn12(tmp12.patch);
     } else if (tmp12.type === "actionState" && tmp12.section) {
-      fn7(tmp12.section, tmp12.state === "error" ? "error" : "success", tmp12.message || "完成");
+      fn7(tmp12.section, tmp12.state === "error" ? "error" : "success", tmp12.message || "Done");
     } else if (tmp12.type === "modelList") {
       const tmp02 = fn2(tmp12.slot);
       if (tmp12.loading) {
@@ -909,7 +909,7 @@
         }], tmp12.model);
         tmp3["lastSelectedModel" + tmp02] = tmp12.model;
       }
-      fn9("已导入并保存外部配置，正在同步模型列表", tmp02);
+      fn9("External configuration imported and saved, synchronizing model list", tmp02);
       fn20();
       if (tmp12.message) {
         fn7("config", "success", tmp12.message);
@@ -922,20 +922,20 @@
       tmp1 = tmp12.path;
       const tmp02 = fn4("patchPathDisplay");
       if (tmp02) {
-        tmp02.innerHTML = "<b>补丁路径</b> " + fn6(tmp12.path);
+        tmp02.innerHTML = "<b>Patch Path</b> " + fn6(tmp12.path);
       }
-      fn7("patch", "success", "已选择 extension.js");
+      fn7("patch", "success", "extension.js selected");
       fn5("refreshPatchStatus");
     } else if (tmp12.type === "log") {
       const tmp02 = fn4("logBox");
       if (!tmp02) {
         return;
       }
-      // 检查是否暂停
+      // Check if paused
       if (tmp02.dataset.paused === "true") {
         return;
       }
-      if (tmp02.textContent && tmp02.textContent.trim() === "等待日志...") {
+      if (tmp02.textContent && tmp02.textContent.trim() === "Waiting for logs...") {
         tmp02.innerHTML = "";
       }
       const tmp13 = /GetChatMessage|GetStreamingCompletions|GetEmbeddings/.test(tmp12.line) ? " hi" : /err|stderr/i.test(tmp12.line) ? " err" : "";
@@ -954,13 +954,13 @@
         fn25(tmp32, tmp12[arg0].options, tmp12[arg0].selected || tmp32.value || "");
       }
     } else if (tmp12[arg0].options.length) {
-      fn9("API Key 已变化，请重新加载模型", arg0);
+      fn9("API Key changed, please reload models", arg0);
     }
   });
   fn20();
 
-  // ========== 静默自动保存功能 ==========
-  // 配置字段白名单（需要自动保存的字段）
+  // ========== Silent Auto-save Feature ==========
+  // Configuration field whitelist (fields that need auto-saving)
   const AUTO_SAVE_FIELDS = new Set([
     'cfgByok1Host', 'cfgByok1Key', 'cfgByok1Model', 'cfgByok1ThinkingEffort',
     'cfgByok2Host', 'cfgByok2Key', 'cfgByok2Model', 'cfgByok2ThinkingEffort',
@@ -971,22 +971,22 @@
   let autoSaveTimer = null;
 
   /**
-   * 调度自动保存
-   * @param {boolean} immediate - 是否立即保存
+   * Schedule auto-save
+   * @param {boolean} immediate - Whether to save immediately
    */
   function scheduleAutoSave(immediate = false) {
     clearTimeout(autoSaveTimer);
 
     if (immediate) {
-      // 立即保存（用于 change 事件）
+      // Save immediately (used for change events)
       fn5('saveConfig', {
         config: collectCurrentConfig(),
-        silent: true  // 静默保存标志
+        silent: true  // Silent save flag
       });
       return;
     }
 
-    // 防抖：650ms 后保存（用于 input 事件）
+    // Debounce: save after 650ms (used for input events)
     autoSaveTimer = setTimeout(() => {
       fn5('saveConfig', {
         config: collectCurrentConfig(),
@@ -996,14 +996,14 @@
   }
 
   /**
-   * 判断是否为自动保存字段
+   * Determine if it is an auto-save field
    */
   function isAutoSaveField(element) {
     return element && element.id && AUTO_SAVE_FIELDS.has(element.id);
   }
 
   /**
-   * 收集当前配置
+   * Collect current configuration
    */
   function collectCurrentConfig() {
     const config = {};
@@ -1020,20 +1020,20 @@
     return config;
   }
 
-  // 注册自动保存事件监听器
+  // Register auto-save event listeners
   document.addEventListener('DOMContentLoaded', () => {
-    // 监听所有输入字段
+    // Listen to all input fields
     const inputs = document.querySelectorAll('input, select, textarea');
 
     inputs.forEach(input => {
-      // input 事件：输入时防抖保存
+      // input event: debounce save during input
       input.addEventListener('input', (e) => {
         if (isAutoSaveField(e.target)) {
           scheduleAutoSave(false);
         }
       });
 
-      // change 事件：变更完成后立即保存
+      // change event: save immediately after change is complete
       input.addEventListener('change', (e) => {
         if (isAutoSaveField(e.target)) {
           scheduleAutoSave(true);
@@ -1041,11 +1041,11 @@
       });
     });
 
-    console.log('✅ 自动保存已启用');
+    console.log('✅ Auto-save enabled');
   });
-  // ========== 自动保存功能结束 ==========
+  // ========== Auto-save function end ==========
 
-  // ========== 标签页功能 ==========
+  // ========== Tab function ==========
   function switchTab(tabId) {
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.classList.toggle("active", btn.getAttribute("data-tab") === tabId);
@@ -1057,9 +1057,9 @@
     tmp0.setState(tmp3);
   }
 
-  // 更新标签页徽章
+  // Update tab badges
   function updateTabBadges() {
-    // 检查配置完整性
+    // Check configuration integrity
     const byok1Key = fn4("cfgByok1Key")?.value || "";
     const byok1Model = fn4("cfgByok1Model")?.value || "";
     const byok2Key = fn4("cfgByok2Key")?.value || "";
@@ -1067,7 +1067,7 @@
 
     const configBadge = fn4("configBadge");
     if (configBadge) {
-      // 如果任一 BYOK 未配置，显示警告徽章
+      // If any BYOK is not configured, show warning badge
       if (!byok1Key || !byok1Model || !byok2Key || !byok2Model) {
         configBadge.classList.remove("hidden", "badge-success");
         configBadge.classList.add("badge-warning");
@@ -1078,7 +1078,7 @@
     }
   }
 
-  // 监听配置变更，更新徽章
+  // Listen for configuration changes, update badges
   const configFields = ["cfgByok1Key", "cfgByok1Model", "cfgByok2Key", "cfgByok2Model"];
   configFields.forEach(fieldId => {
     const field = fn4(fieldId);
@@ -1087,10 +1087,10 @@
     }
   });
 
-  // 初始更新徽章
+  // Initial badge update
   updateTabBadges();
 
-  // 快捷键支持：Cmd/Ctrl + 1/2/3 切换标签页
+  // Shortcut support: Cmd/Ctrl + 1/2/3 to switch tabs
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey) {
       if (e.key === "1") {
@@ -1106,9 +1106,9 @@
     }
   });
 
-  // 恢复上次选择的标签页
+  // Restore last selected tab
   const initialTab = tmp3.activeTab || "tab-config";
   switchTab(initialTab);
-  // ========== 标签页功能结束 ==========
+  // ========== Tab function end ==========
 
 })();

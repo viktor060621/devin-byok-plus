@@ -24,7 +24,7 @@ function shouldUseHttpGateway(arg0) {
 function ensureGatewayUrl(arg0) {
   const tmp1 = String(arg0 || "").trim();
   if (!tmp1) {
-    throw new Error("请先填写 Base URL");
+    throw new Error("Please fill in the Base URL first");
   }
   if (/^https?:\/\//i.test(tmp1)) {
     return tmp1;

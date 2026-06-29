@@ -1,23 +1,23 @@
 /**
- * 模板加载器
- * 负责加载HTML模板文件并替换占位符
+ * Template Loader
+ * Responsible for loading HTML template files and replacing placeholders
  */
 
 const fs = require('fs');
 const path = require('path');
 
 /**
- * 模板缓存（提升性能）
+ * Template Cache (for performance)
  */
 const templateCache = new Map();
 
 /**
- * 加载模板文件
- * @param {string} templatePath - 相对于 templates/ 目录的路径
- * @returns {string} 模板内容
+ * Load template file
+ * @param {string} templatePath - Path relative to the templates/ directory
+ * @returns {string} Template content
  */
 function loadTemplate(templatePath) {
-  // 开发模式下禁用缓存，方便调试
+  // Disable cache in development mode for easier debugging
   const useCache = process.env.NODE_ENV === 'production';
 
   if (useCache && templateCache.has(templatePath)) {
@@ -40,26 +40,26 @@ function loadTemplate(templatePath) {
 }
 
 /**
- * 替换模板中的占位符
- * @param {string} template - 模板内容
- * @param {Object} data - 数据对象
- * @returns {string} 替换后的内容
+ * Replace placeholders in the template
+ * @param {string} template - Template content
+ * @param {Object} data - Data object
+ * @returns {string} Replaced content
  */
 function interpolate(template, data) {
   return template.replace(/\{\{(\w+)\}\}/g, (match, key) => {
     if (key in data) {
       return data[key];
     }
-    // 保留未匹配的占位符（用于调试）
+    // Keep unmatched placeholders (for debugging)
     return match;
   });
 }
 
 /**
- * 渲染模板
- * @param {string} templatePath - 模板路径
- * @param {Object} data - 数据对象
- * @returns {string} 渲染后的HTML
+ * Render template
+ * @param {string} templatePath - Template path
+ * @param {Object} data - Data object
+ * @returns {string} Rendered HTML
  */
 function render(templatePath, data = {}) {
   const template = loadTemplate(templatePath);
@@ -67,18 +67,18 @@ function render(templatePath, data = {}) {
 }
 
 /**
- * 渲染主模板（包含 partials）
- * @param {Object} data - 数据对象
- * @returns {string} 完整的HTML
+ * Render main template (including partials)
+ * @param {Object} data - Data object
+ * @returns {string} Complete HTML
  */
 function renderSidebar(data) {
-  // 先渲染所有 partials
+  // Render all partials first
   const tutorial = render('partials/tutorial.html', data);
   const configTab = render('partials/config-tab.html', data);
   const systemTab = render('partials/system-tab.html', data);
   const controlTab = render('partials/control-tab.html', data);
 
-  // 将 partials 注入到主模板
+  // Inject partials into the main template
   const sidebarData = {
     ...data,
     tutorial,
@@ -91,7 +91,7 @@ function renderSidebar(data) {
 }
 
 /**
- * 清除模板缓存（用于开发热重载）
+ * Clear template cache (for development hot reloading)
  */
 function clearCache() {
   templateCache.clear();

@@ -3,14 +3,14 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-// 清理 dist 目录
+// Clean dist directory
 const distDir = path.join(__dirname, '..', 'dist');
 if (fs.existsSync(distDir)) {
   fs.rmSync(distDir, { recursive: true, force: true });
 }
 fs.mkdirSync(distDir, { recursive: true });
 
-// 编译 Tailwind CSS
+// Compile Tailwind CSS
 console.log('🎨 Building Tailwind CSS...');
 const rootDir = path.join(__dirname, '..');
 const cssInput = path.join(rootDir, 'src', 'views', 'styles', 'sidebar.css');
@@ -50,7 +50,7 @@ esbuild
   .then(() => {
     console.log('✅ Build completed successfully');
 
-    // 复制 proxy 运行时代码
+    // Copy proxy runtime code
     console.log('📦 Copying proxy runtime...');
     const proxySource = path.join(__dirname, '..', 'src', 'proxy');
     const proxyTarget = path.join(__dirname, '..', 'proxy-scripts', 'src');
@@ -60,12 +60,12 @@ esbuild
       process.exit(1);
     }
 
-    // 清理目标目录
+    // Clean target directory
     if (fs.existsSync(proxyTarget)) {
       fs.rmSync(proxyTarget, { recursive: true, force: true });
     }
 
-    // 复制代码
+    // Copy code
     fs.cpSync(proxySource, proxyTarget, { recursive: true });
     console.log('✅ Proxy runtime copied successfully');
   })

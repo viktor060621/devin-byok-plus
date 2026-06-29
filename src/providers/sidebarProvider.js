@@ -102,9 +102,9 @@ class SidebarProvider {
   renderFallbackHtml(tmp02) {
     const tmp1 = esc(tmp02 instanceof Error ? tmp02.message : String(tmp02));
     return (
-      '<!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>body{font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',system-ui,sans-serif;padding:12px;color:var(--vscode-foreground);background:var(--vscode-sideBar-background,var(--vscode-editor-background));font-size:12px;line-height:1.5}.box{border:1px solid var(--vscode-panel-border);border-radius:8px;padding:12px;background:var(--vscode-editorWidget-background)}b{display:block;margin-bottom:6px;color:var(--vscode-errorForeground,#f87171)}code{word-break:break-all}</style></head><body><div class="box"><b>控制面板加载失败</b><div><code>' +
+      '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>body{font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',system-ui,sans-serif;padding:12px;color:var(--vscode-foreground);background:var(--vscode-sideBar-background,var(--vscode-editor-background));font-size:12px;line-height:1.5}.box{border:1px solid var(--vscode-panel-border);border-radius:8px;padding:12px;background:var(--vscode-editorWidget-background)}b{display:block;margin-bottom:6px;color:var(--vscode-errorForeground,#f87171)}code{word-break:break-all}</style></head><body><div class="box"><b>Control Panel failed to load</b><div><code>' +
       tmp1 +
-      '</code></div><div style="margin-top:8px">请重载窗口或重新打开侧栏。</div></div></body></html>'
+      '</code></div><div style="margin-top:8px">Please reload the window or reopen the sidebar.</div></div></body></html>'
     );
   }
   resolveWebviewView(tmp02) {
@@ -118,13 +118,13 @@ class SidebarProvider {
       tmp02.webview.html = this.getHtml();
     } catch (tmp03) {
       const tmp12 = tmp03 instanceof Error ? tmp03.stack || tmp03.message : String(tmp03);
-      this.logLines.push('侧栏加载失败: ' + tmp12);
+      this.logLines.push('Sidebar failed to load: ' + tmp12);
       if (this.logLines.length > 200) {
         this.logLines = this.logLines.slice(-100);
       }
       tmp02.webview.html = this.renderFallbackHtml(tmp03);
       vscode.window.showErrorMessage(
-        'Devin BYOK Bridge 控制面板加载失败：' +
+        'Devin BYOK Bridge control panel failed to load: ' +
           (tmp03 instanceof Error ? tmp03.message : String(tmp03))
       );
     }
@@ -237,16 +237,16 @@ class SidebarProvider {
   validateByokSlots(tmp02) {
     const tmp1 = [];
     if (!String(tmp02.BYOK1_ANTHROPIC_API_KEY || '').trim()) {
-      tmp1.push('BYOK #1 未填写 API Key');
+      tmp1.push('BYOK #1 API Key is not filled');
     }
     if (!String(tmp02.BYOK1_MODEL || '').trim()) {
-      tmp1.push('BYOK #1 未选择模型');
+      tmp1.push('BYOK #1 model is not selected');
     }
     if (!String(tmp02.BYOK2_ANTHROPIC_API_KEY || '').trim()) {
-      tmp1.push('BYOK #2 未填写 API Key');
+      tmp1.push('BYOK #2 API Key is not filled');
     }
     if (!String(tmp02.BYOK2_MODEL || '').trim()) {
-      tmp1.push('BYOK #2 未选择模型');
+      tmp1.push('BYOK #2 model is not selected');
     }
     return tmp1;
   }
@@ -272,18 +272,18 @@ class SidebarProvider {
       const tmp12 = tmp03 instanceof Error ? tmp03.message : String(tmp03);
       return sidebarUtils_1.envCheckItem(
         'devin-process-routing',
-        '进程路由参数',
+        'Process Routing Parameters',
         'warning',
-        '无法读取 Devin Desktop/Codeium 进程命令行：' + tmp12,
+        'Unable to read Devin Desktop/Codeium process command line: ' + tmp12,
         false
       );
     }
     if (tmp5.length === 0) {
       return sidebarUtils_1.envCheckItem(
         'devin-process-routing',
-        '进程路由参数',
+        'Process Routing Parameters',
         'ok',
-        '未检测到运行中的 Devin Desktop/Codeium/language_server 进程；启动后可再次验证',
+        'No running Devin Desktop/Codeium/language_server processes detected; can verify again after startup',
         false
       );
     }
@@ -294,28 +294,28 @@ class SidebarProvider {
     if (tmp6 && tmp7) {
       return sidebarUtils_1.envCheckItem(
         'devin-process-routing',
-        '进程路由参数',
+        'Process Routing Parameters',
         'ok',
-        '检测到 ' +
+        'Detected ' +
           tmp5.length +
-          ' 个相关进程，命令行包含 Hybrid ' +
+          ' related processes, command line includes Hybrid ' +
           tmp1 +
-          ' 与 Inference ' +
+          ' and Inference ' +
           tmp2,
         false
       );
     }
     const tmp10 =
       [tmp6 ? 'Hybrid ' + tmp1 : '', tmp7 ? 'Inference ' + tmp2 : ''].filter(Boolean).join('、') ||
-      '未发现本地代理端口';
+      'No local proxy ports found';
     const tmp11 = tmp9
-      ? '补丁已就绪但当前进程命令行未完整体现本地端口，建议重载/重启 Devin Desktop 后复查'
-      : '补丁未完全就绪，建议先安装补丁并重载 Devin Desktop';
+      ? 'Patch is ready but the current process command line does not fully reflect the local port, it is recommended to reload/restart Devin Desktop and check again'
+      : 'Patch is not fully ready, it is recommended to install the patch first and reload Devin Desktop';
     return sidebarUtils_1.envCheckItem(
       'devin-process-routing',
-      '进程路由参数',
+      'Process Routing Parameters',
       'warning',
-      '检测到 ' + tmp5.length + ' 个相关进程；' + tmp10 + '；' + tmp11,
+      'Detected ' + tmp5.length + ' related processes; ' + tmp10 + '; ' + tmp11,
       false
     );
   }
@@ -325,9 +325,9 @@ class SidebarProvider {
     if (!tmp1) {
       return sidebarUtils_1.envCheckItem(
         'model-catalog',
-        '模型权限',
+        'Model Permissions',
         'warning',
-        '未配置 API Key，无法检查模型列表权限',
+        'API Key not configured, unable to check model list permissions',
         false
       );
     }
@@ -339,33 +339,33 @@ class SidebarProvider {
       if (tmp12.length === 0) {
         return sidebarUtils_1.envCheckItem(
           'model-catalog',
-          '模型权限',
+          'Model Permissions',
           'warning',
-          '模型列表为空；本地环境正常不代表模型可调用',
+          'Model list is empty; a normal local environment does not mean the model can be called',
           false
         );
       }
       const tmp4 = tmp2
-        ? '默认模型 ' + (tmp3 ? '可见' : '未在列表中') + '：' + tmp2
-        : '未设置默认模型';
+        ? 'Default model ' + (tmp3 ? 'visible' : 'not in list') + ': ' + tmp2
+        : 'Default model not set';
       const tmp5 =
         tmp22.length > 0
-          ? 'Opus 可见：' + tmp22.slice(0, 3).join(', ')
-          : 'Opus 未在模型列表中，选择 Opus 可能失败或无可用返回';
+          ? 'Opus visible: ' + tmp22.slice(0, 3).join(', ')
+          : 'Opus not in model list, selecting Opus may fail or return no results';
       return sidebarUtils_1.envCheckItem(
         'model-catalog',
-        '模型权限',
+        'Model Permissions',
         !tmp3 || tmp22.length === 0 ? 'warning' : 'ok',
-        '可见模型 ' + tmp12.length + ' 个；' + tmp4 + '；' + tmp5,
+        'Visible models: ' + tmp12.length + '; ' + tmp4 + '; ' + tmp5,
         false
       );
     } catch (tmp03) {
       const tmp12 = tmp03 instanceof Error ? tmp03.message : String(tmp03);
       return sidebarUtils_1.envCheckItem(
         'model-catalog',
-        '模型权限',
+        'Model Permissions',
         'warning',
-        '模型列表检查失败：' + tmp12,
+        'Model list check failed: ' + tmp12,
         false
       );
     }
@@ -409,18 +409,18 @@ class SidebarProvider {
     tmp02.push(
       sidebarUtils_1.envCheckItem(
         'proxy-root',
-        '内置代理目录',
+        'Built-in Proxy Directory',
         tmp4.length === 0 ? 'ok' : 'error',
-        tmp4.length === 0 ? tmp1 : '缺少 ' + tmp4.join(', '),
+        tmp4.length === 0 ? tmp1 : 'Missing ' + tmp4.join(', '),
         false
       )
     );
     tmp02.push(
       sidebarUtils_1.envCheckItem(
         'env-file',
-        '配置文件',
+        'Configuration File',
         fs.existsSync(tmp2) ? 'ok' : 'warning',
-        fs.existsSync(tmp2) ? tmp2 : '缺少 .env，将使用默认配置生成',
+        fs.existsSync(tmp2) ? tmp2 : 'Missing .env, will generate using default configuration',
         !fs.existsSync(tmp2)
       )
     );
@@ -439,12 +439,12 @@ class SidebarProvider {
     tmp02.push(
       sidebarUtils_1.envCheckItem(
         'ports',
-        '代理端口',
+        'Proxy Ports',
         tmp5.length > 0 || tmp11.length > 0 ? 'warning' : 'ok',
         tmp5.length > 0
-          ? '端口值异常：' + tmp5.join(', ')
+          ? 'Abnormal port value: ' + tmp5.join(', ')
           : tmp11.length > 0
-            ? '端口已占用：' + tmp11.join(', ') + '；请手动关闭占用进程或更换端口'
+            ? 'Port already in use: ' + tmp11.join(', ') + '; please manually close the occupying process or change the port'
             : 'Hybrid ' + tmp7.hybridPort + ' / Inference ' + tmp7.inferencePort,
         tmp5.length > 0
       )
@@ -452,10 +452,10 @@ class SidebarProvider {
     tmp02.push(
       sidebarUtils_1.envCheckItem(
         'completion-timeout',
-        '补全超时配置',
+        'Completion Timeout Configuration',
         tmp6 ? 'warning' : 'ok',
         tmp6
-          ? 'COMPLETION_TIMEOUT_MS 需在 2000-60000ms；将修复为 12000ms'
+          ? 'COMPLETION_TIMEOUT_MS must be between 2000-60000ms; will be fixed to 12000ms'
           : 'COMPLETION_TIMEOUT_MS=' + (tmp3.COMPLETION_TIMEOUT_MS || '12000') + 'ms',
         tmp6
       )
@@ -465,19 +465,19 @@ class SidebarProvider {
     tmp02.push(
       sidebarUtils_1.envCheckItem(
         'runtime-deps',
-        '运行依赖',
+        'Runtime Dependencies',
         tmp12 === undefined
           ? 'warning'
           : tmp12.length === 0 || fs.existsSync(tmp13)
             ? 'ok'
             : 'warning',
         tmp12 === undefined
-          ? 'package.json 无法解析'
+          ? 'package.json cannot be parsed'
           : tmp12.length === 0
-            ? '当前标准环境无 npm 依赖，node_modules 非必需'
+            ? 'Current standard environment has no npm dependencies, node_modules is not required'
             : fs.existsSync(tmp13)
-              ? '已安装 ' + tmp12.length + ' 个依赖声明'
-              : '缺少 node_modules，启动代理时会尝试安装 ' + tmp12.length + ' 个依赖',
+              ? 'Installed ' + tmp12.length + ' dependency declarations'
+              : 'Missing node_modules, will attempt to install ' + tmp12.length + ' dependencies when starting the proxy',
         false
       )
     );
@@ -494,15 +494,15 @@ class SidebarProvider {
     tmp02.push(
       sidebarUtils_1.envCheckItem(
         'reasoning',
-        '思考强度',
+        'Thinking Effort',
         tmp19 ? 'ok' : 'warning',
         tmp20
           ? 'BYOK #1=' +
-              (tmp17 || '关闭') +
+              (tmp17 || 'Off') +
               '；BYOK #2=' +
-              (tmp18 || '关闭') +
+              (tmp18 || 'Off') +
               '（Claude→adaptive/budget，GPT→reasoning.effort，Gemini→thinking_level）'
-          : '未配置思考强度；将按模型名决定是否思考',
+          : 'Thinking intensity not configured; will decide whether to think based on model name',
         !tmp19
       )
     );
@@ -511,7 +511,7 @@ class SidebarProvider {
         'api-key',
         'API Key',
         tmp3.ANTHROPIC_API_KEY || tmp3.OPENAI_API_KEY ? 'ok' : 'warning',
-        tmp3.ANTHROPIC_API_KEY || tmp3.OPENAI_API_KEY ? '已配置' : '未配置，请手动填写 API Key',
+        tmp3.ANTHROPIC_API_KEY || tmp3.OPENAI_API_KEY ? 'Configured' : 'Not configured, please manually fill in the API Key',
         false
       )
     );
@@ -523,9 +523,9 @@ class SidebarProvider {
     tmp02.push(
       sidebarUtils_1.envCheckItem(
         'system-prompt',
-        '默认提示词',
+        'Default System Prompt',
         fs.existsSync(tmp21) ? 'ok' : 'warning',
-        fs.existsSync(tmp21) ? tmp21 : '缺少默认 system-prompt.md',
+        fs.existsSync(tmp21) ? tmp21 : 'Missing default system-prompt.md',
         !fs.existsSync(tmp21)
       )
     );
@@ -536,17 +536,17 @@ class SidebarProvider {
     tmp02.push(
       sidebarUtils_1.envCheckItem(
         'devin-patch',
-        'Devin Desktop 补丁',
+        'Devin Desktop Patch',
         tmp23.length === 0 ? 'ok' : 'warning',
         !tmp22.path
-          ? '未找到 Devin Desktop extension.js'
+          ? 'Devin Desktop extension.js not found'
           : tmp23.length === 0
-            ? '已安装'
-            : '未就绪 ' +
+            ? 'Installed'
+            : 'Not ready ' +
               tmp23.length +
               '/' +
               tmp22.patches.length +
-              '；可能是端口变更或 Devin 版本不兼容；' +
+              '; possibly due to port change or Devin version incompatibility; ' +
               tmp25,
         tmp24
       )
@@ -584,7 +584,7 @@ class SidebarProvider {
         ok: false,
         checkedAt: new Date().toLocaleString(),
         items: [
-          sidebarUtils_1.envCheckItem('environment-check', '环境检测', 'error', tmp19, false),
+          sidebarUtils_1.envCheckItem('environment-check', 'Environment Check', 'error', tmp19, false),
         ],
       };
     }
@@ -643,11 +643,11 @@ class SidebarProvider {
       inference: tmp17,
     };
     return [
-      '# Devin BYOK Bridge 诊断报告',
+      '# Devin BYOK Bridge Diagnostic Report',
       '',
-      '生成时间：' + new Date().toLocaleString(),
+      'Generated at: ' + new Date().toLocaleString(),
       '',
-      '## 版本与宿主',
+      '## Version and Host',
       sidebarUtils_1.jsonBlock({
         extension: tmp4,
         host: tmp15,
@@ -659,39 +659,39 @@ class SidebarProvider {
         },
       }),
       '',
-      '## 代理状态',
+      '## Proxy Status',
       sidebarUtils_1.jsonBlock({
         status: tmp1,
         lastStartError: this.proxyManager.getLastStartError(),
         lastStartWarning: this.proxyManager.getLastStartWarning(),
       }),
       '',
-      '## 配置快照（已脱敏）',
+      '## Configuration Snapshot (Redacted)',
       sidebarUtils_1.jsonBlock(diagnostics_1.sanitizeEnvConfig(tmp02)),
       '',
-      '## API Key 配置',
+      '## API Key Configuration',
       sidebarUtils_1.jsonBlock(tmp14),
       '',
-      '## 补丁状态',
+      '## Patch Status',
       sidebarUtils_1.jsonBlock(tmp3),
       '',
-      '## 端口监听',
+      '## Port Listening',
       sidebarUtils_1.jsonBlock(tmp18),
       '',
-      '## 网关连通',
+      '## Gateway Connectivity',
       sidebarUtils_1.jsonBlock({
         host: '',
         health: tmp9,
       }),
       '',
-      '## 环境检测',
-      tmp13 || '无检测项',
+      '## Environment Check',
+      tmp13 || 'No check items',
       '',
-      '## Devin Desktop / Codeium 进程',
+      '## Devin Desktop / Codeium Processes',
       processError
         ? sidebarUtils_1.textBlock(processError)
         : sidebarUtils_1.textBlock(processLines.join('\n')),
-      '## 最近 100 行日志',
+      '## Last 100 Lines of Logs',
       sidebarUtils_1.textBlock(tmp12),
       '',
     ].join('\n');
@@ -792,7 +792,7 @@ class SidebarProvider {
       return;
     }
     const tmp8 =
-      '检测到 Devin Desktop 补丁丢失，已自动恢复 ' + tmp7.applied + ' 个，需重载窗口生效';
+      'Detected missing Devin Desktop patches, automatically restored ' + tmp7.applied + ', window reload required to take effect';
     this.logLines.push(tmp8);
     if (this.logLines.length > 200) {
       this.logLines = this.logLines.slice(-100);
@@ -806,8 +806,8 @@ class SidebarProvider {
     if (!tmp02) {
       return;
     }
-    const tmp10 = await vscode.window.showInformationMessage(tmp8, '重载窗口');
-    if (tmp10 === '重载窗口') {
+    const tmp10 = await vscode.window.showInformationMessage(tmp8, 'Reload Window');
+    if (tmp10 === 'Reload Window') {
       await (0, reloadWorkbench_1.reloadWorkbenchWindow)();
     }
   }
@@ -846,20 +846,20 @@ class SidebarProvider {
       return {
         restarted: 0,
         message:
-          '当前仅支持 Windows 下强制重启 LS；请手动结束 Codeium/language_server 进程后重载窗口',
+          'Currently only supports force restarting LS on Windows; please manually terminate the Codeium/language_server process and reload the window',
       };
     }
     const tmp02 = await vscode.window.showWarningMessage(
-      '将强制结束 Devin Desktop/Codeium 的 language_server/Codeium 子进程，Devin Desktop 会自动拉起新的 LS。是否继续？',
+      'This will force terminate the language_server/Codeium child processes of Devin Desktop/Codeium, and Devin Desktop will automatically start a new LS. Continue?',
       {
         modal: true,
       },
-      '强制重启 LS'
+      'Force Restart LS'
     );
-    if (tmp02 !== '强制重启 LS') {
+    if (tmp02 !== 'Force Restart LS') {
       return {
         restarted: 0,
-        message: '已取消强制重启 LS',
+        message: 'Force restart LS cancelled',
       };
     }
     const tmp1 =
@@ -880,16 +880,16 @@ class SidebarProvider {
     if (tmp3.length === 0) {
       return {
         restarted: 0,
-        message: '未发现正在运行的 Codeium/language_server 进程',
+        message: 'No running Codeium/language_server processes found',
       };
     }
     for (const tmp03 of tmp3) {
       await environmentProbe_1.execFileText('taskkill.exe', ['/PID', String(tmp03), '/T', '/F'], 5000);
     }
     const tmp4 =
-      '已结束 ' +
+      'Terminated ' +
       tmp3.length +
-      ' 个 LS/Codeium 进程，Devin Desktop 会自动重启 LS；如未恢复请点"重载窗口"';
+      ' LS/Codeium processes, Devin Desktop will automatically restart LS; if not recovered, please click "Reload Window"';
     this.logLines.push(tmp4);
     if (this.logLines.length > 200) {
       this.logLines = this.logLines.slice(-100);
@@ -907,13 +907,13 @@ class SidebarProvider {
   }
   async clearWindsurfCache() {
     const tmp02 = await vscode.window.showWarningMessage(
-      '将关闭 Devin Desktop/Codeium，只清理运行缓存目录；不会删除 Devin Desktop 历史记录、工作区数据、聊天记录或配置。是否继续？',
+      'This will close Devin Desktop/Codeium and only clear the runtime cache directory; it will not delete Devin Desktop history, workspace data, chat records, or configurations. Continue?',
       {
         modal: true,
       },
-      '安全清理缓存'
+      'Safe Clear Cache'
     );
-    if (tmp02 !== '安全清理缓存') {
+    if (tmp02 !== 'Safe Clear Cache') {
       return;
     }
     const tmp1 = path.join(
@@ -932,7 +932,7 @@ class SidebarProvider {
           'taskkill /f /im codeium.exe >nul 2>&1',
           'taskkill /f /im Codeium.exe >nul 2>&1',
           'timeout /t 2 /nobreak >nul 2>&1',
-          'echo 正在安全清除运行缓存...',
+          'echo Safely clearing runtime cache...',
           'rd /s /q "%APPDATA%\\Devin\\Cache" >nul 2>&1',
           'rd /s /q "%APPDATA%\\Windsurf\\Cache" >nul 2>&1',
           'rd /s /q "%APPDATA%\\Devin\\CachedData" >nul 2>&1',
@@ -956,7 +956,7 @@ class SidebarProvider {
           'rd /s /q "%LOCALAPPDATA%\\Devin\\GPUCache" >nul 2>&1',
           'rd /s /q "%LOCALAPPDATA%\\Windsurf\\GPUCache" >nul 2>&1',
           'rd /s /q "%TEMP%\\codeium" >nul 2>&1',
-          'echo 运行缓存已清除完毕，Devin Desktop 历史记录已保留，请重新打开 Devin Desktop',
+          'echo Runtime cache cleared, Devin Desktop history preserved, please reopen Devin Desktop',
           'pause',
           '',
         ].join('\r\n'),
@@ -973,7 +973,7 @@ class SidebarProvider {
           'pkill -f "Codeium" >/dev/null 2>&1 || true',
           'pkill -f "codeium" >/dev/null 2>&1 || true',
           'sleep 1',
-          'echo 正在安全清除运行缓存...',
+          'echo Safely clearing runtime cache...',
           'rm -rf "$HOME/Library/Caches/Devin"',
           'rm -rf "$HOME/Library/Caches/Windsurf"',
           'rm -rf "$HOME/Library/Caches/Codeium"',
@@ -982,7 +982,7 @@ class SidebarProvider {
           'rm -rf "$HOME/.cache/Codeium"',
           'rm -rf "${TMPDIR:-/tmp}/codeium"',
           'rm -rf "/tmp/codeium"',
-          'echo 运行缓存已清除完毕，Devin Desktop 历史记录已保留，请重新打开 Devin Desktop',
+          'echo Runtime cache cleared, Devin Desktop history preserved, please reopen Devin Desktop',
           'printf "Press Enter to close..."',
           'read _',
           '',
@@ -995,44 +995,44 @@ class SidebarProvider {
     this.postActionState(
       'config',
       'success',
-      '安全清理缓存脚本已启动，历史记录会保留，Devin Desktop 即将关闭'
+      'Safe cache clearing script started, history will be preserved, Devin Desktop will close shortly'
     );
   }
   async openMaintenanceTools() {
     const tmp02 = await vscode.window.showQuickPick(
       [
         {
-          label: '提示词模板',
-          description: '选择内置模板或自定义系统提示词',
+          label: 'Prompt Templates',
+          description: 'Select built-in templates or custom system prompts',
           action: 'promptTemplates',
         },
         {
-          label: '环境检测',
-          description: '检查代理、补丁、运行环境',
+          label: 'Environment Detection',
+          description: 'Check proxy, patches, and runtime environment',
           action: 'checkEnvironment',
         },
         {
-          label: '强制重启 LS',
-          description: '结束 Codeium/language_server 子进程',
+          label: 'Force Restart LS',
+          description: 'Terminate Codeium/language_server child processes',
           action: 'restartLs',
         },
         {
-          label: '安全清理缓存',
-          description: '只清理缓存，保留历史记录和工作区数据',
+          label: 'Safe Cache Cleanup',
+          description: 'Clear cache only, keeping history and workspace data',
           action: 'clearCache',
         },
         {
-          label: '导出诊断',
-          description: '复制并打开诊断报告',
+          label: 'Export Diagnostics',
+          description: 'Copy and open diagnostic report',
           action: 'exportDiagnostics',
         },
       ],
       {
-        placeHolder: '选择维护操作',
+        placeHolder: 'Select maintenance operation',
       }
     );
     if (!tmp02) {
-      this.postActionState('config', 'success', '已取消维护操作');
+      this.postActionState('config', 'success', 'Maintenance operation cancelled');
       return;
     }
     if (tmp02.action === 'promptTemplates') {
@@ -1049,7 +1049,7 @@ class SidebarProvider {
       this.postActionState(
         'config',
         tmp03.ok ? 'success' : 'error',
-        tmp03.ok ? '环境检测通过' : '检测到异常项'
+        tmp03.ok ? 'Environment check passed' : 'Abnormal items detected'
       );
       return;
     }
@@ -1063,7 +1063,7 @@ class SidebarProvider {
       return;
     }
     await this.exportDiagnosticReport();
-    this.postActionState('config', 'success', '诊断报告已复制并打开');
+    this.postActionState('config', 'success', 'Diagnostic report copied and opened');
   }
   getSystemPromptTargetPath(tmp02, tmp1) {
     const tmp2 = {
@@ -1081,11 +1081,11 @@ class SidebarProvider {
       return false;
     }
     const tmp1 = await vscode.window.showInformationMessage(
-      '提示词配置已更新，需要重启代理后生效。是否立即重启？',
-      '立即重启',
-      '稍后手动重启'
+      'Prompt configuration updated. Proxy needs to be restarted to take effect. Restart now?',
+      'Restart Now',
+      'Restart Manually Later'
     );
-    if (tmp1 !== '立即重启') {
+    if (tmp1 !== 'Restart Now') {
       return false;
     }
     this.proxyManager.stop();
@@ -1094,7 +1094,7 @@ class SidebarProvider {
     this.postActionState(
       'proxy',
       tmp2 ? 'success' : 'error',
-      tmp2 ? '代理已重启，提示词已生效' : this.proxyManager.getLastStartError() || '代理重启失败'
+      tmp2 ? 'Proxy restarted, prompt applied' : this.proxyManager.getLastStartError() || 'Proxy restart failed'
     );
     return tmp2;
   }
@@ -1106,14 +1106,14 @@ class SidebarProvider {
       const tmp03 = fs.readFileSync(tmp5, 'utf-8').trim();
       if (tmp03 && tmp03 !== tmp02.trim()) {
         const tmp04 = await vscode.window.showWarningMessage(
-          '将覆盖当前提示词文件：' + tmp5,
+          'Will overwrite current prompt file: ' + tmp5,
           {
             modal: true,
           },
-          '覆盖'
+          'Overwrite'
         );
-        if (tmp04 !== '覆盖') {
-          this.postActionState('config', 'success', '已取消应用提示词模板');
+        if (tmp04 !== 'Overwrite') {
+          this.postActionState('config', 'success', 'Prompt template application cancelled');
           return;
         }
       }
@@ -1129,19 +1129,19 @@ class SidebarProvider {
     tmp6.SYSTEM_PROMPT_PATH = tmp4;
     const tmp7 = tmp6;
     this.proxyManager.writeEnvConfig(tmp7);
-    this.postActionState('config', 'success', '已应用提示词：' + tmp1);
+    this.postActionState('config', 'success', 'Prompt applied: ' + tmp1);
     await this.restartProxyForPromptConfigIfRunning();
     this.refresh();
   }
   async openPromptTemplatePicker() {
     const tmp02 = {
-      label: '自定义提示词',
-      description: '打开并编辑 system-prompt.md',
+      label: 'Custom Prompt',
+      description: 'Open and edit system-prompt.md',
       action: 'custom',
     };
     const tmp1 = {
-      label: '关闭提示词覆盖',
-      description: '恢复使用 Devin Desktop 原始系统提示词',
+      label: 'Disable Prompt Override',
+      description: 'Restore original Devin Desktop system prompts',
       action: 'disable',
     };
     const tmp2 = [
@@ -1155,10 +1155,10 @@ class SidebarProvider {
       tmp1,
     ];
     const tmp3 = await vscode.window.showQuickPick(tmp2, {
-      placeHolder: '选择内置提示词模板，或打开自定义提示词文件',
+      placeHolder: 'Select a built-in prompt template, or open a custom prompt file',
     });
     if (!tmp3) {
-      this.postActionState('config', 'success', '已取消提示词操作');
+      this.postActionState('config', 'success', 'Prompt operation cancelled');
       return;
     }
     if (tmp3.action === 'custom') {
@@ -1171,7 +1171,7 @@ class SidebarProvider {
       const tmp22 = tmp12;
       this.proxyManager.writeEnvConfig(tmp22);
       await this.openSystemPromptEditor(tmp22.SYSTEM_PROMPT_PATH);
-      this.postActionState('config', 'success', '已启用并打开自定义提示词文件');
+      this.postActionState('config', 'success', 'Custom prompt file enabled and opened');
       await this.restartProxyForPromptConfigIfRunning();
       this.refresh();
       return;
@@ -1183,7 +1183,7 @@ class SidebarProvider {
       };
       tmp12.SYSTEM_PROMPT_OVERRIDE = '';
       this.proxyManager.writeEnvConfig(tmp12);
-      this.postActionState('config', 'success', '已关闭提示词覆盖');
+      this.postActionState('config', 'success', 'Prompt override disabled');
       await this.restartProxyForPromptConfigIfRunning();
       this.refresh();
       return;
@@ -1235,19 +1235,19 @@ class SidebarProvider {
           this.postActionState(
             'proxy',
             'error',
-            this.proxyManager.getLastStartError() || '启动失败，请查看通知或日志'
+            this.proxyManager.getLastStartError() || 'Start failed, please check notifications or logs'
           );
           break;
         }
         const tmp4 = this.proxyManager.getLastStartWarning();
-        this.postActionState('proxy', 'success', tmp4 ? '代理已启动；' + tmp4 : '代理已启动');
+        this.postActionState('proxy', 'success', tmp4 ? 'Proxy started; ' + tmp4 : 'Proxy started');
         await this.ensurePatchAppliedAfterProxyStart(true);
         this.refresh();
         break;
       }
       case 'stopProxy':
         this.proxyManager.stop();
-        this.postActionState('proxy', 'success', '代理已停止');
+        this.postActionState('proxy', 'success', 'Proxy stopped');
         this.refresh();
         break;
       case 'saveConfig': {
@@ -1264,7 +1264,7 @@ class SidebarProvider {
         const tmp2 = this.writeModeScopedConfig(tmp03);
         const tmp3 = this.getRuntimeConfigForCurrentMode(tmp2);
         const tmp4 = this.proxyManager.getStatus();
-        let tmp5 = '配置已保存；代理未运行，下次启动生效';
+        let tmp5 = 'Configuration saved; proxy not running, will take effect on next start';
         if (tmp4.running) {
           const { hybridPort: tmp04, inferencePort: tmp12 } =
             this.proxyManager.portsFromConfig(tmp2);
@@ -1273,13 +1273,13 @@ class SidebarProvider {
             this.proxyManager.stop();
             const tmp32 = await this.proxyManager.start('both', tmp3);
             tmp5 = tmp32
-              ? '配置已保存；端口变更，代理已重启并使用新配置'
-              : '配置已保存；端口变更但代理重启失败：' +
-                (this.proxyManager.getLastStartError() || '未知错误');
+              ? 'Configuration saved; ports changed, proxy restarted with new configuration'
+              : 'Configuration saved; ports changed but proxy restart failed: ' +
+                (this.proxyManager.getLastStartError() || 'Unknown error');
             this.postActionState(
               'patch',
               'success',
-              '端口已变更；如需让 Devin Desktop 使用新端口，请手动点击"安装补丁"并重载窗口'
+              'Ports changed; to make Devin Desktop use the new ports, please manually click "Install Patch" and reload the window'
             );
           } else {
             const tmp05 = {
@@ -1288,22 +1288,22 @@ class SidebarProvider {
             };
             const tmp32 = await this.proxyManager.reloadRuntimeConfig(tmp3, tmp05);
             if (tmp32.ok) {
-              tmp5 = '配置已保存，并已热更新到运行中的代理';
+              tmp5 = 'Configuration saved and hot-updated to the running proxy';
             } else {
-              const tmp42 = tmp32.errors.join('；') || '未知错误';
-              this.logLines.push('配置热更新失败，准备自动重启代理：' + tmp42);
+              const tmp42 = tmp32.errors.join('; ') || 'Unknown error';
+              this.logLines.push('Configuration hot-update failed, preparing to automatically restart proxy: ' + tmp42);
               this.proxyManager.stop();
               await new Promise((arg0) => setTimeout(arg0, 500));
               const tmp52 = await this.proxyManager.start('both', tmp3);
               tmp5 = tmp52
-                ? '配置已保存；热更新失败但已自动重启代理生效（' + tmp42 + '）'
-                : '配置已保存；热更新失败且代理重启失败：' +
+                ? 'Configuration saved; hot-update failed but proxy automatically restarted to take effect (' + tmp42 + ')'
+                : 'Configuration saved; hot-update failed and proxy restart failed: ' +
                   (this.proxyManager.getLastStartError() || tmp42);
             }
           }
         }
         if (!silent) {
-          this.postActionState('config', tmp5.includes('失败') ? 'error' : 'success', tmp5);
+          this.postActionState('config', tmp5.includes('failed') ? 'error' : 'success', tmp5);
         }
         this.refresh();
         break;
@@ -1321,7 +1321,7 @@ class SidebarProvider {
           await this.openPromptTemplatePicker();
         } catch (tmp03) {
           const tmp1 = tmp03 instanceof Error ? tmp03.message : String(tmp03);
-          this.postActionState('config', 'error', '提示词操作失败：' + tmp1);
+          this.postActionState('config', 'error', 'Prompt operation failed: ' + tmp1);
         }
         break;
       }
@@ -1339,12 +1339,12 @@ class SidebarProvider {
           tmp2.SYSTEM_PROMPT_PATH = tmp1;
           this.proxyManager.writeEnvConfig(tmp2);
           await this.openSystemPromptEditor(tmp1);
-          this.postActionState('config', 'success', '已启用并打开自定义提示词文件');
+          this.postActionState('config', 'success', 'Custom prompt file enabled and opened');
           await this.restartProxyForPromptConfigIfRunning();
           this.refresh();
         } catch (tmp03) {
           const tmp1 = tmp03 instanceof Error ? tmp03.message : String(tmp03);
-          this.postActionState('config', 'error', '打开提示词失败：' + tmp1);
+          this.postActionState('config', 'error', 'Failed to open prompt: ' + tmp1);
         }
         break;
       }
@@ -1357,7 +1357,7 @@ class SidebarProvider {
           await this.openMaintenanceTools();
         } catch (tmp03) {
           const tmp1 = tmp03 instanceof Error ? tmp03.message : String(tmp03);
-          this.postActionState('config', 'error', '维护操作失败：' + tmp1);
+          this.postActionState('config', 'error', 'Maintenance operation failed: ' + tmp1);
         }
         break;
       }
@@ -1366,7 +1366,7 @@ class SidebarProvider {
           await this.clearWindsurfCache();
         } catch (tmp03) {
           const tmp1 = tmp03 instanceof Error ? tmp03.message : String(tmp03);
-          this.postActionState('config', 'error', '清理缓存失败：' + tmp1);
+          this.postActionState('config', 'error', 'Failed to clear cache: ' + tmp1);
         }
         break;
       }
@@ -1376,7 +1376,7 @@ class SidebarProvider {
           this.postActionState('config', tmp03.restarted > 0 ? 'success' : 'error', tmp03.message);
         } catch (tmp03) {
           const tmp1 = tmp03 instanceof Error ? tmp03.message : String(tmp03);
-          this.postActionState('config', 'error', '强制重启 LS 失败：' + tmp1);
+          this.postActionState('config', 'error', 'Failed to force restart LS: ' + tmp1);
         }
         break;
       }
@@ -1391,21 +1391,21 @@ class SidebarProvider {
           this.postActionState(
             'config',
             tmp03.ok ? 'success' : 'error',
-            tmp03.ok ? '环境检测通过' : '检测到异常项'
+            tmp03.ok ? 'Environment check passed' : 'Abnormal items detected'
           );
         } catch (tmp03) {
           const tmp1 = tmp03 instanceof Error ? tmp03.message : String(tmp03);
-          this.postActionState('config', 'error', '环境检测失败：' + tmp1);
+          this.postActionState('config', 'error', 'Environment check failed: ' + tmp1);
         }
         break;
       }
       case 'exportDiagnostics': {
         try {
           await this.exportDiagnosticReport();
-          this.postActionState('config', 'success', '诊断报告已复制并打开');
+          this.postActionState('config', 'success', 'Diagnostic report copied and opened');
         } catch (tmp03) {
           const tmp1 = tmp03 instanceof Error ? tmp03.message : String(tmp03);
-          this.postActionState('config', 'error', '导出诊断失败：' + tmp1);
+          this.postActionState('config', 'error', 'Failed to export diagnostics: ' + tmp1);
         }
         break;
       }
@@ -1420,12 +1420,12 @@ class SidebarProvider {
           this.postActionState(
             'config',
             tmp03.ok ? 'success' : 'error',
-            tmp03.ok ? '环境修复完成' : '已修复可处理项，仍有异常需手动处理'
+            tmp03.ok ? 'Environment repair completed' : 'Handled items repaired, some abnormalities still require manual handling'
           );
           this.refresh();
         } catch (tmp03) {
           const tmp1 = tmp03 instanceof Error ? tmp03.message : String(tmp03);
-          this.postActionState('config', 'error', '环境修复失败：' + tmp1);
+          this.postActionState('config', 'error', 'Environment repair failed: ' + tmp1);
         }
         break;
       }
@@ -1445,7 +1445,7 @@ class SidebarProvider {
           this.postActionState(
             'config',
             tmp2.ok ? 'success' : 'error',
-            tmp2.ok ? '模型链路探测通过' : '模型链路探测失败'
+            tmp2.ok ? 'Model link probe passed' : 'Model link probe failed'
           );
         } catch (tmp03) {
           const tmp1 = tmp03 instanceof Error ? tmp03.message : String(tmp03);
@@ -1459,7 +1459,7 @@ class SidebarProvider {
             result: tmp2,
           };
           this.view?.webview.postMessage(tmp3);
-          this.postActionState('config', 'error', '模型链路探测失败：' + tmp1);
+          this.postActionState('config', 'error', 'Model link probe failed: ' + tmp1);
         }
         break;
       }
@@ -1470,7 +1470,7 @@ class SidebarProvider {
           .toLowerCase();
         const tmp1 = externalConfigImporter_1.readExternalUserConfig(tmp04);
         if (!tmp1.ok) {
-          const tmp2 = tmp1.error || '导入失败';
+          const tmp2 = tmp1.error || 'Import failed';
           this.postActionState('config', 'error', tmp2);
           await vscode.window.showErrorMessage(tmp2);
           break;
@@ -1494,18 +1494,18 @@ class SidebarProvider {
             inferencePort: tmp9.inferencePort,
           });
           if (!tmp11.ok) {
-            tmp10 = '；代理热更新失败：' + tmp11.errors.join('；');
+            tmp10 = '; proxy hot-update failed: ' + tmp11.errors.join('; ');
           }
         }
         const tmp3 =
-          '已从 ' +
+          'Imported from ' +
           tmp1.label +
-          ' 导入并保存到 BYOK #' +
+          ' and saved to BYOK #' +
           tmp03 +
           '（' +
           tmp1.filePath +
           '）' +
-          (tmp1.model ? '' : '；正在加载模型列表') +
+          (tmp1.model ? '' : '; loading model list') +
           tmp10;
         this.view?.webview.postMessage({
           type: 'externalConfigImported',
@@ -1586,15 +1586,15 @@ class SidebarProvider {
         const tmp6 = patchManager_1.PatchManager.applyWithCustomUrls(tmp3, tmp4, tmp5);
         const tmp7 =
           tmp6.applied > 0
-            ? '补丁已应用 ' +
+            ? 'Patches applied ' +
               tmp6.applied +
               '/' +
               (tmp6.applied + tmp6.skipped + tmp6.failed) +
-              '，需重载窗口生效'
+              ', reload window to take effect'
             : tmp6.skipped > 0
-              ? '所有补丁已是最新'
-              : '未找到可应用的补丁';
-        const tmp8 = '重载窗口';
+              ? 'All patches are up to date'
+              : 'No applicable patches found';
+        const tmp8 = 'Reload Window';
         if (tmp6.applied > 0) {
           this.postActionState('patch', 'success', tmp7);
           const tmp04 = await vscode.window.showInformationMessage(tmp7, tmp8);
@@ -1609,7 +1609,7 @@ class SidebarProvider {
         break;
       }
       case 'refreshPatchStatus':
-        this.postActionState('patch', 'success', '补丁状态已刷新');
+        this.postActionState('patch', 'success', 'Patch status refreshed');
         this.refresh();
         break;
       case 'locateExtJs': {
@@ -1618,39 +1618,39 @@ class SidebarProvider {
           filters: {
             JavaScript: ['js'],
           },
-          title: '选择 Devin Desktop extension.js',
+          title: 'Select Devin Desktop extension.js',
         });
         if (tmp03 && tmp03.length > 0) {
           await this.setStoredPatchExtensionPath(tmp03[0].fsPath);
-          this.postActionState('patch', 'success', '已选择 extension.js');
+          this.postActionState('patch', 'success', 'extension.js selected');
           this.refresh();
         } else {
-          this.postActionState('patch', 'success', '已取消选择');
+          this.postActionState('patch', 'success', 'Selection cancelled');
         }
         break;
       }
       case 'clearExtJsPath':
         await this.setStoredPatchExtensionPath(undefined);
-        this.postActionState('patch', 'success', '已切回自动检测');
+        this.postActionState('patch', 'success', 'Switched back to auto-detection');
         this.refresh();
         break;
       case 'revertPatch': {
         const tmp03 = patchManager_1.PatchManager.revert(
           tmp02.extJsPath || this.getStoredPatchExtensionPath() || undefined
         );
-        const tmp1 = '重载窗口';
+        const tmp1 = 'Reload Window';
         if (tmp03) {
-          this.postActionState('patch', 'success', '补丁已还原，需重载窗口生效');
+          this.postActionState('patch', 'success', 'Patch reverted, reload window to take effect');
           const tmp04 = await vscode.window.showInformationMessage(
-            '补丁已还原，需重载窗口生效',
+            'Patch reverted, reload window to take effect',
             tmp1
           );
           if (tmp04 === tmp1) {
             await (0, reloadWorkbench_1.reloadWorkbenchWindow)();
           }
         } else {
-          this.postActionState('patch', 'error', '未找到备份文件');
-          await vscode.window.showInformationMessage('未找到备份文件');
+          this.postActionState('patch', 'error', 'Backup file not found');
+          await vscode.window.showInformationMessage('Backup file not found');
         }
         this.refresh();
         break;
@@ -1670,7 +1670,7 @@ class SidebarProvider {
     const tmp5 = this.context.globalState.get(KEY_AUTO_START_PROXY) === true;
     const tmp6 = tmp1.path
       ? tmp1.path.replace(/\\/g, '/').split('/').slice(-4).join('/')
-      : '未找到';
+      : 'Not found';
     const tmp7 = tmp1.patches.filter((arg0) => arg0.status === 'applied').length;
     const tmp8 = this.proxyManager.getSystemPromptConfigPath(tmp2);
     const tmp9 = tmp2.SYSTEM_PROMPT_OVERRIDE === 'true';
@@ -1694,7 +1694,7 @@ class SidebarProvider {
     const tmp22 = 'var(--vscode-foreground,#d4d4d8)';
     const tmp23 = 'var(--vscode-input-foreground,var(--vscode-foreground,#e4e4e7))';
     const tmp24 = "'Cascadia Code','Fira Code',monospace";
-    // 注意：以下 BYOK 字段传入原始值，转义统一由 sidebarTemplate 数据准备层处理，避免双重转义
+    // Note: The following BYOK fields pass raw values, escaping is handled uniformly by the sidebarTemplate data preparation layer to avoid double escaping
     const tmp25 = tmp2.BYOK1_ANTHROPIC_API_HOST || tmp2.ANTHROPIC_API_HOST || '';
     const tmp26 = tmp2.BYOK1_ANTHROPIC_API_KEY || tmp2.ANTHROPIC_API_KEY || '';
     const tmp27 = tmp2.BYOK1_MODEL || tmp2.DEFAULT_MODEL || '';
@@ -1707,10 +1707,10 @@ class SidebarProvider {
       ? tmp2.OPENAI_REASONING_EFFORT
       : '';
     const tmp34 = tmp7 === tmp1.patches.length ? 'badge-ok' : 'badge-warn';
-    const tmp35 = tmp7 === tmp1.patches.length ? '已就绪' : '需安装';
+    const tmp35 = tmp7 === tmp1.patches.length ? 'Ready' : 'Install required';
     const tmp36 =
       this.logLines.length === 0
-        ? '<div class="log-line dim">等待日志...</div>'
+        ? '<div class="log-line dim">Waiting for logs...</div>'
         : this.logLines
             .slice(-30)
             .map((arg0) => {
@@ -1728,7 +1728,7 @@ class SidebarProvider {
       cspSource: tmp11,
       scriptUri: tmp12,
       cssUri: tmp12a,
-      // 原始 tmp 变量（保持向后兼容）
+      // Original tmp variables (kept for backward compatibility)
       tmp02,
       tmp1,
       tmp2,

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { handleConfigRequest, setRuntimeConfig } from "../../src/proxy/handlers/models.js";
 
 test("handleConfigRequest applies POST body when hybrid passes buffered body", async () => {
-  // 重置配置
+  // Reset configuration
   setRuntimeConfig({
     defaultModel: "",
     BYOK1_MODEL: "",
@@ -28,7 +28,7 @@ test("handleConfigRequest applies POST body when hybrid passes buffered body", a
     }
   };
 
-  // 模拟 hybrid-server 传递的预缓冲请求体
+  // Simulate pre-buffered request body passed by hybrid-server
   const bufferedBody = JSON.stringify({
     defaultModel: "claude-sonnet-4-6",
     BYOK1_MODEL: "claude-sonnet-4-6",
@@ -37,12 +37,12 @@ test("handleConfigRequest applies POST body when hybrid passes buffered body", a
 
   await handleConfigRequest(req, res, bufferedBody);
 
-  assert.equal(status, 200, "应返回 200 状态码");
+  assert.equal(status, 200, "Should return 200 status code");
 
   const parsed = JSON.parse(responseBody);
-  assert.equal(parsed.defaultModel, "claude-sonnet-4-6", "defaultModel 应被更新");
-  assert.equal(parsed.byok1.model, "claude-sonnet-4-6", "BYOK1 模型应被更新");
-  assert.equal(parsed.byok2.model, "claude-opus-4-8-thinking", "BYOK2 模型应被更新");
+  assert.equal(parsed.defaultModel, "claude-sonnet-4-6", "defaultModel should be updated");
+  assert.equal(parsed.byok1.model, "claude-sonnet-4-6", "BYOK1 model should be updated");
+  assert.equal(parsed.byok2.model, "claude-opus-4-8-thinking", "BYOK2 model should be updated");
 });
 
 test("handleConfigRequest handles streaming body when no buffered body provided", async () => {
@@ -54,7 +54,7 @@ test("handleConfigRequest handles streaming body when no buffered body provided"
   let status = 0;
   let responseBody = "";
 
-  // 模拟流式请求
+  // Simulate streaming request
   const chunks = [
     '{"defaultModel":',
     '"gpt-4o",',
@@ -80,20 +80,20 @@ test("handleConfigRequest handles streaming body when no buffered body provided"
     end(payload) { responseBody = payload; }
   };
 
-  // 不传递 bufferedBody，触发流式处理
+  // Do not pass bufferedBody, trigger streaming processing
   await handleConfigRequest(req, res);
 
-  // 模拟数据流
+  // Simulate data stream
   chunks.forEach(chunk => dataHandler(chunk));
   endHandler();
 
-  // 给异步处理一点时间
+  // Give asynchronous processing some time
   await new Promise(resolve => setTimeout(resolve, 100));
 
-  assert.equal(status, 200, "应返回 200 状态码");
+  assert.equal(status, 200, "Should return 200 status code");
 
   const parsed = JSON.parse(responseBody);
-  assert.equal(parsed.defaultModel, "gpt-4o", "defaultModel 应通过流式读取更新");
+  assert.equal(parsed.defaultModel, "gpt-4o", "defaultModel should be updated via streaming read");
 });
 
 test("handleConfigRequest rejects oversized POST body", async () => {
@@ -111,13 +111,13 @@ test("handleConfigRequest rejects oversized POST body", async () => {
     end(payload) { responseBody = payload; }
   };
 
-  // 超过 16384 字节的请求体
+  // Request body exceeding 16384 bytes
   const oversizedBody = "x".repeat(20000);
 
   await handleConfigRequest(req, res, oversizedBody);
 
-  assert.equal(status, 413, "应返回 413 Payload Too Large");
+  assert.equal(status, 413, "Should return 413 Payload Too Large");
 
   const parsed = JSON.parse(responseBody);
-  assert.match(parsed.error, /too large/i, "错误消息应提示请求体过大");
+  assert.match(parsed.error, /too large/i, "Error message should indicate request body is too large");
 });

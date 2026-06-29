@@ -1,6 +1,6 @@
 /**
- * Proxy 进程管理
- * 处理进程的启动、停止、监控和端口管理
+ * Proxy Process Management
+ * Handles process start, stop, monitoring, and port management
  */
 
 'use strict';
@@ -9,7 +9,7 @@ const { exec, execSync } = require('child_process');
 const net = require('net');
 
 /**
- * 获取占用指定端口的进程 PID 列表
+ * Get the list of PIDs for processes occupying the specified port
  */
 function getListeningPids(port) {
   const pids = [];
@@ -44,14 +44,14 @@ function getListeningPids(port) {
       }
     }
   } catch (error) {
-    // 命令失败可能是端口未被占用
+    // Command failure might mean the port is not occupied
   }
 
-  return Array.from(new Set(pids)); // 去重
+  return Array.from(new Set(pids)); // Deduplicate
 }
 
 /**
- * 获取占用端口的进程详情
+ * Get details of processes occupying the port
  */
 function getPortOccupantDetail(port) {
   const pids = getListeningPids(port);
@@ -86,7 +86,7 @@ function getPortOccupantDetail(port) {
 }
 
 /**
- * 杀死进程树（父进程和所有子进程）
+ * Kill process tree (parent process and all child processes)
  */
 async function killProcessTree(pid, signal = 'SIGTERM') {
   if (!pid || pid <= 0) {
@@ -101,11 +101,11 @@ async function killProcessTree(pid, signal = 'SIGTERM') {
         windowsHide: true,
       });
     } else {
-      // Unix: kill -TERM -<pgid>（进程组）
+      // Unix: kill -TERM -<pgid> (process group)
       try {
         process.kill(-pid, signal);
       } catch (error) {
-        // 如果进程组不存在，尝试直接杀进程
+        // If process group doesn't exist, try killing the process directly
         process.kill(pid, signal);
       }
     }
@@ -118,7 +118,7 @@ async function killProcessTree(pid, signal = 'SIGTERM') {
 }
 
 /**
- * 杀死占用指定端口的所有进程
+ * Kill all processes occupying the specified port
  */
 async function killListeningPort(port, signal = 'SIGTERM') {
   const pids = getListeningPids(port);
@@ -138,14 +138,14 @@ async function killListeningPort(port, signal = 'SIGTERM') {
     }
   }
 
-  // 等待进程退出
+  // Wait for process to exit
   await new Promise((resolve) => setTimeout(resolve, 500));
 
   return { killed, failed };
 }
 
 /**
- * 检查端口是否被占用
+ * Check if the port is in use
  */
 function isPortInUse(port, host = '127.0.0.1') {
   return new Promise((resolve) => {
@@ -169,7 +169,7 @@ function isPortInUse(port, host = '127.0.0.1') {
 }
 
 /**
- * 等待端口可用
+ * Wait for port to become available
  */
 async function waitForPortAvailable(port, host = '127.0.0.1', timeoutMs = 5000) {
   const startTime = Date.now();
@@ -186,7 +186,7 @@ async function waitForPortAvailable(port, host = '127.0.0.1', timeoutMs = 5000) 
 }
 
 /**
- * 等待端口被占用（进程启动完成）
+ * Wait for port to be occupied (process startup complete)
  */
 async function waitForPortInUse(port, host = '127.0.0.1', timeoutMs = 5000) {
   const startTime = Date.now();
@@ -203,7 +203,7 @@ async function waitForPortInUse(port, host = '127.0.0.1', timeoutMs = 5000) {
 }
 
 /**
- * 检测外部代理（其他窗口启动的代理）
+ * Detect external proxy (proxy started by other windows)
  */
 async function detectExternalProxy(port, host = '127.0.0.1') {
   try {

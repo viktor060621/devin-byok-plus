@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 /**
- * 配置文件驱动的版本发布脚本
- * 修改 release.config.json 后直接运行即可完成发布
+ * Configuration-driven release script
+ * Modify release.config.json and run directly to complete the release
  */
 
 const fs = require('fs');
@@ -26,14 +26,14 @@ function readConfig() {
   const configPath = path.join(__dirname, '..', 'release.config.json');
 
   if (!fs.existsSync(configPath)) {
-    log('✗ 未找到 release.config.json 配置文件', colors.red);
-    log('请在项目根目录创建 release.config.json 文件，示例：', colors.yellow);
+    log('✗ release.config.json configuration file not found', colors.red);
+    log('Please create a release.config.json file in the project root directory, example:', colors.yellow);
     log(JSON.stringify({
       version: '2.0.3',
       changeType: 'Fixed',
       changes: [
-        '修复代理服务器启动失败的问题',
-        '优化错误处理逻辑'
+        'Fixed the issue where the proxy server failed to start',
+        'Optimized error handling logic'
       ],
       autoPackage: true
     }, null, 2), colors.cyan);
@@ -43,25 +43,25 @@ function readConfig() {
   try {
     return JSON.parse(fs.readFileSync(configPath, 'utf-8'));
   } catch (error) {
-    log(`✗ 配置文件解析失败: ${error.message}`, colors.red);
+    log(`✗ Configuration file parsing failed: ${error.message}`, colors.red);
     process.exit(1);
   }
 }
 
 function validateConfig(config) {
   if (!config.version || !config.version.match(/^\d+\.\d+\.\d+$/)) {
-    log('✗ version 格式错误，应为 x.y.z 格式', colors.red);
+    log('✗ version format error, should be x.y.z format', colors.red);
     return false;
   }
 
   const validTypes = ['Added', 'Changed', 'Fixed', 'Deprecated', 'Removed', 'Security'];
   if (!config.changeType || !validTypes.includes(config.changeType)) {
-    log(`✗ changeType 无效，应为以下之一: ${validTypes.join(', ')}`, colors.red);
+    log(`✗ changeType invalid, should be one of: ${validTypes.join(', ')}`, colors.red);
     return false;
   }
 
   if (!Array.isArray(config.changes) || config.changes.length === 0) {
-    log('✗ changes 应为非空数组', colors.red);
+    log('✗ changes should be a non-empty array', colors.red);
     return false;
   }
 
@@ -104,18 +104,18 @@ ${changeItems}
 }
 
 function runPackage() {
-  log('\n开始打包...', colors.cyan);
+  log('\nStarting package...', colors.cyan);
   try {
     execSync('npm run package', { stdio: 'inherit' });
     return true;
   } catch (error) {
-    log('\n✗ 打包失败', colors.red);
+    log('\n✗ Packaging failed', colors.red);
     return false;
   }
 }
 
 function main() {
-  log('\n🚀 版本发布自动化脚本\n', colors.bright + colors.cyan);
+  log('\n🚀 Release Automation Script\n', colors.bright + colors.cyan);
 
   const config = readConfig();
 
@@ -126,15 +126,15 @@ function main() {
   const { version, changeType, changes, autoPackage } = config;
 
   const oldVersion = updatePackageJson(version);
-  log(`✓ 已更新 package.json 版本号: ${oldVersion} → ${version}`, colors.green);
+  log(`✓ Updated package.json version: ${oldVersion} → ${version}`, colors.green);
 
   updateChangelog(version, changeType, changes);
-  log(`✓ 已更新 CHANGELOG.md`, colors.green);
+  log(`✓ Updated CHANGELOG.md`, colors.green);
 
-  log('\n📋 发布摘要:', colors.bright);
-  log(`  版本: ${oldVersion} → ${version}`, colors.cyan);
-  log(`  类型: ${changeType}`, colors.cyan);
-  log(`  变更内容:`, colors.cyan);
+  log('\n📋 Release Summary:', colors.bright);
+  log(`  Version: ${oldVersion} → ${version}`, colors.cyan);
+  log(`  Type: ${changeType}`, colors.cyan);
+  log(`  Changes:`, colors.cyan);
   changes.forEach(change => log(`    - ${change}`, colors.cyan));
 
   if (autoPackage) {
@@ -144,15 +144,15 @@ function main() {
     }
   }
 
-  log('\n✅ 版本发布完成！', colors.green);
-  log('\n下一步:', colors.cyan);
+  log('\n✅ Release completed!', colors.green);
+  log('\nNext steps:', colors.cyan);
   if (!autoPackage) {
-    log('  1. 运行打包: npm run package');
+    log('  1. Run package: npm run package');
   }
-  log(`  ${autoPackage ? '1' : '2'}. 测试安装: code --install-extension build/devin-byok-plus-${version}.vsix`);
-  log(`  ${autoPackage ? '2' : '3'}. 提交代码: git add . && git commit -m "chore: release v${version}"`);
-  log(`  ${autoPackage ? '3' : '4'}. 创建标签: git tag v${version}`);
-  log(`  ${autoPackage ? '4' : '5'}. 推送代码: git push && git push --tags\n`);
+  log(`  ${autoPackage ? '1' : '2'}. Test installation: code --install-extension build/devin-byok-plus-${version}.vsix`);
+  log(`  ${autoPackage ? '2' : '3'}. Commit code: git add . && git commit -m "chore: release v${version}"`);
+  log(`  ${autoPackage ? '3' : '4'}. Create tag: git tag v${version}`);
+  log(`  ${autoPackage ? '4' : '5'}. Push code: git push && git push --tags\n`);
 }
 
 main();

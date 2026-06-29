@@ -21,22 +21,22 @@ try {
 }
 const child_process_1 = require("child_process");
 const PATCH_RULES = [{
-  "name": "P1: 重定向 API Server URL",
-  "description": "将 getApiServerUrlFromContext 返回值改为 localhost:3006",
+  "name": "P1: Redirect API Server URL",
+  "description": "Change getApiServerUrlFromContext return value to localhost:3006",
   "original": "e.getApiServerUrlFromContext=A=>{if((0,g.getConfig)(g.Config.API_SERVER_URL)!==n.DEFAULT_API_SERVER_URL)return(0,g.getConfig)(g.Config.API_SERVER_URL);const t=(0,e.isStaging)((0,g.getConfig)(g.Config.API_SERVER_URL))?\"apiServerUrl.staging\":\"apiServerUrl\",i=A.globalState.get(t);return void 0===i||(0,e.isStaging)(i)?(0,g.getConfig)(g.Config.API_SERVER_URL):i}",
   "patched": "e.getApiServerUrlFromContext=A=>{return\"http://localhost:3006\"}",
   "originalRegex": "([A-Za-z_$][\\w$]*)\\.getApiServerUrlFromContext=([A-Za-z_$][\\w$]*)=>\\{[\\s\\S]*?globalState\\.get\\([\\s\\S]*?return[\\s\\S]*?\\}",
   "patchedRegex": "([A-Za-z_$][\\w$]*)\\.getApiServerUrlFromContext=([A-Za-z_$][\\w$]*)=>\\{return\"http:\\/\\/localhost:3006\"\\}"
 }, {
-  "name": "P2: 锁定 restart() URL",
-  "description": "防止登录后覆写回 Codeium 地址",
+  "name": "P2: Lock restart() URL",
+  "description": "Prevent overwriting back to Codeium URL after login",
   "original": "async restart(A){this.apiServerUrl=A,this.inputs.apiServerUrl=A,",
   "patched": "async restart(A){A=\"http://localhost:3006\",this.apiServerUrl=A,this.inputs.apiServerUrl=A,",
   "originalRegex": "async restart\\(([A-Za-z_$][\\w$]*)\\)\\{this\\.apiServerUrl=\\1,this\\.inputs\\.apiServerUrl=\\1,",
   "patchedRegex": "async restart\\(([A-Za-z_$][\\w$]*)\\)\\{\\1=\"http:\\/\\/localhost:3006\",this\\.apiServerUrl=\\1,this\\.inputs\\.apiServerUrl=\\1,"
 }, {
-  "name": "P3: 重定向 Inference URL",
-  "description": "将 inference API 地址改为 localhost:3001",
+  "name": "P3: Redirect Inference URL",
+  "description": "Change inference API address to localhost:3001",
   "original": "const i=(0,w.getConfig)(w.Config.INFERENCE_API_SERVER_URL)",
   "patched": "const i=\"http://localhost:3001\"",
   "originalRegex": "const ([A-Za-z_$][\\w$]*)=\\(0,([A-Za-z_$][\\w$]*)\\.getConfig\\)\\(\\2\\.Config\\.INFERENCE_API_SERVER_URL\\)",
@@ -417,7 +417,7 @@ class PatchManager {
         applied: 0,
         skipped: 0,
         failed: 0,
-        details: ["找不到 extension.js"]
+        details: ["Cannot find extension.js"]
       };
     }
     const tmp4 = PatchManager.resolveBackupPath(tmp3);
@@ -438,23 +438,23 @@ class PatchManager {
     for (const tmp02 of getPatches()) {
       if (PatchManager.isPatched(tmp6, tmp02, tmp0, tmp1)) {
         tmp11++;
-        tmp9.push("[跳过] " + tmp02.name + " (已应用)");
+        tmp9.push("[Skip] " + tmp02.name + " (already applied)");
         continue;
       }
       if (!PatchManager.isAvailable(tmp6, tmp02)) {
         tmp12++;
-        tmp9.push("[缺失] " + tmp02.name);
+        tmp9.push("[Missing] " + tmp02.name);
         continue;
       }
       const tmp03 = PatchManager.applyPatchContent(tmp6, tmp02, tmp0, tmp1);
       if (!tmp03.changed) {
         tmp12++;
-        tmp9.push("[失败] " + tmp02.name);
+        tmp9.push("[Failed] " + tmp02.name);
         continue;
       }
       tmp6 = tmp03.content;
       tmp10++;
-      tmp9.push("[成功] " + tmp02.name);
+      tmp9.push("[Success] " + tmp02.name);
     }
     if (tmp10 > 0) {
       fs.writeFileSync(tmp3, tmp6, "utf-8");

@@ -12,14 +12,14 @@ const net = require("net");
 const http = require("http");
 const http2 = require("http2");
 
-// 引入新的辅助模块
+// Import new helper modules
 const proxyConfig = require("./proxy-config");
 const proxyProcess = require("./proxy-process");
 const proxyPaths = require("./proxy-paths");
 
 const KEY_HTTP_PROXY_BACKUP = "devin-byok-plus.httpProxyBackup";
 class ProxyManager {
-  // 使用 proxy-config 模块的方法
+  // Use methods from proxy-config module
   parsePort(tmp0, tmp1) {
     return proxyConfig.parsePort(tmp0, tmp1);
   }
@@ -31,7 +31,7 @@ class ProxyManager {
   }
   async ensureDevinDesktopHttpProxySettings(tmp0) {
     await this.restoreDevinDesktopHttpProxySettings();
-    this.log("已跳过全局 http.proxy 同步；Devin Desktop API 请求仅通过补丁指向 http://127.0.0.1:" + tmp0);
+    this.log("Skipped global http.proxy sync; Devin Desktop API requests are only pointed to http://127.0.0.1:" + tmp0 + " via patch");
   }
   async restoreDevinDesktopHttpProxySettings() {
     const tmp0 = this.context.globalState.get(KEY_HTTP_PROXY_BACKUP);
@@ -46,7 +46,7 @@ class ProxyManager {
     await tmp1.update("proxy", tmp0.hadProxy ? tmp0.proxy : undefined, vscode.ConfigurationTarget.Global);
     await tmp1.update("proxyStrictSSL", tmp0.hadProxyStrictSSL ? tmp0.proxyStrictSSL : undefined, vscode.ConfigurationTarget.Global);
     await this.context.globalState.update(KEY_HTTP_PROXY_BACKUP, undefined);
-    this.log("已恢复 Devin Desktop HTTP 代理设置");
+    this.log("Restored Devin Desktop HTTP proxy settings");
   }
   portsFromConfig(tmp0) {
     return proxyConfig.portsFromConfig(tmp0);
@@ -78,13 +78,13 @@ class ProxyManager {
     const tmp0 = this.readEnvConfig();
     const tmp1 = this.getHybridPort(tmp0);
     if (this.hybridProcess || this.externalProxy) {
-      const tmp02 = this.externalProxy ? "(共享)" : "";
-      this.statusBar.text = "$(cloud) BYOK plus: 运行中" + tmp02;
-      this.statusBar.tooltip = this.externalProxy ? "代理运行中 | 端口 " + tmp1 + " | 来自其他窗口" : "Port " + tmp1 + " | PID " + this.hybridProcess?.pid + " | " + this.requestCount + " 请求";
+      const tmp02 = this.externalProxy ? "(Shared)" : "";
+      this.statusBar.text = "$(cloud) BYOK plus: Running" + tmp02;
+      this.statusBar.tooltip = this.externalProxy ? "Proxy running | Port " + tmp1 + " | From other window" : "Port " + tmp1 + " | PID " + this.hybridProcess?.pid + " | " + this.requestCount + " requests";
       this.statusBar.command = "devin-byok-plus.stopProxy";
     } else {
-      this.statusBar.text = "$(cloud) BYOK plus: 已停止";
-      this.statusBar.tooltip = "点击启动代理 (Port " + tmp1 + ")";
+      this.statusBar.text = "$(cloud) BYOK plus: Stopped";
+      this.statusBar.tooltip = "Click to start proxy (Port " + tmp1 + ")";
       this.statusBar.command = "devin-byok-plus.startProxy";
     }
   }
@@ -192,11 +192,11 @@ class ProxyManager {
       for (const tmp02 of this.findLegacyEnvCandidates()) {
         try {
           fs.copyFileSync(tmp02, tmp0);
-          this.log("已迁移配置到持久目录: " + tmp02);
+          this.log("Migrated configuration to persistent directory: " + tmp02);
           break;
         } catch (tmp03) {
           const tmp12 = tmp03 instanceof Error ? tmp03.message : String(tmp03);
-          this.log("迁移配置失败: " + tmp12);
+          this.log("Failed to migrate configuration: " + tmp12);
         }
       }
     }
@@ -205,7 +205,7 @@ class ProxyManager {
       for (const tmp02 of this.findLegacySystemPromptCandidates()) {
         try {
           fs.copyFileSync(tmp02, tmp1);
-          this.log("已迁移系统提示词到持久目录");
+          this.log("Migrated system prompt to persistent directory");
           break;
         } catch {}
       }
@@ -366,26 +366,26 @@ class ProxyManager {
       } else {
         process.kill(tmp0, "SIGTERM");
       }
-      this.log(tmp1 + " 进程已结束 (PID " + tmp0 + ")");
+      this.log(tmp1 + " process ended (PID " + tmp0 + ")");
     } catch (tmp02) {
       const tmp12 = tmp02 instanceof Error ? tmp02.message : String(tmp02);
-      this.log(tmp1 + " 进程结束失败 (PID " + tmp0 + "): " + tmp12);
+      this.log(tmp1 + " process failed to end (PID " + tmp0 + "): " + tmp12);
     }
   }
   killListeningPort(tmp0, tmp1) {
     const tmp2 = this.getListeningPids(tmp0);
     for (const tmp02 of tmp2) {
-      this.killProcessTree(tmp02, tmp1 + " 端口 " + tmp0);
+      this.killProcessTree(tmp02, tmp1 + " port " + tmp0);
     }
     if (tmp2.length === 0) {
-      this.log(tmp1 + " 端口 " + tmp0 + " 未发现监听进程");
+      this.log(tmp1 + " port " + tmp0 + " no listening process found");
     }
   }
   async waitForPortBound(port, childProcess, label, timeoutMs = 5000, readyCheck) {
     const startDeadline = Date.now();
     while (Date.now() - startDeadline < timeoutMs) {
       if (childProcess.exitCode !== null) {
-        this.log(label + " 启动失败，进程已退出 (code: " + childProcess.exitCode + ")");
+        this.log(label + " failed to start, process exited (code: " + childProcess.exitCode + ")");
         return false;
       }
       if (readyCheck?.()) {
@@ -399,7 +399,7 @@ class ProxyManager {
     if (readyCheck?.()) {
       return true;
     }
-    this.log(label + " 启动超时，端口 " + port + " 未就绪");
+    this.log(label + " start timeout, port " + port + " not ready");
     return false;
   }
   getEnvFilePath() {
@@ -477,7 +477,7 @@ class ProxyManager {
     const tmp3 = new Set(["ANTHROPIC_API_HOST", "ANTHROPIC_API_KEY", "ANTHROPIC_API_PATH", "OPENAI_API_HOST", "OPENAI_API_KEY", "OPENAI_API_PATH", "HYBRID_PORT", "INFERENCE_PORT", "DEFAULT_MODEL", "MAX_TOKENS", "OPENAI_REASONING_EFFORT", "OPENAI_THINKING_ENABLED", "COMPLETION_TIMEOUT_MS", "SYSTEM_PROMPT_OVERRIDE", "SYSTEM_PROMPT_PATH", "BYOK1_ANTHROPIC_API_HOST", "BYOK1_ANTHROPIC_API_KEY", "BYOK1_ANTHROPIC_API_PATH", "BYOK1_OPENAI_API_HOST", "BYOK1_OPENAI_API_KEY", "BYOK1_OPENAI_API_PATH", "BYOK1_MODEL", "BYOK1_THINKING_EFFORT", "BYOK2_ANTHROPIC_API_HOST", "BYOK2_ANTHROPIC_API_KEY", "BYOK2_ANTHROPIC_API_PATH", "BYOK2_OPENAI_API_HOST", "BYOK2_OPENAI_API_KEY", "BYOK2_OPENAI_API_PATH", "BYOK2_MODEL", "BYOK2_THINKING_EFFORT"]);
     const tmp4 = Object.entries(tmp2).filter(([tmp02]) => !tmp3.has(tmp02) && /^[A-Za-z_][A-Za-z0-9_]*$/.test(tmp02)).map(([tmp02, tmp13]) => tmp02 + "=" + tmp13);
     const tmp5 = this.getSystemPromptConfigPath(tmp0);
-    const tmp6 = ["# Devin BYOK Bridge 配置（由扩展管理）"];
+    const tmp6 = ["# Devin BYOK Bridge Configuration (Managed by extension)"];
     const fn = (arg0, arg1) => {
       const tmp22 = tmp0[arg0 + "ANTHROPIC_API_HOST"] ? this.stripProtocol(tmp0[arg0 + "ANTHROPIC_API_HOST"]) : "";
       tmp6.push("", "# ─── " + arg1 + " ───");
@@ -500,7 +500,7 @@ class ProxyManager {
     const tmp8 = tmp0.BYOK1_ANTHROPIC_API_HOST ? this.stripProtocol(tmp0.BYOK1_ANTHROPIC_API_HOST) : tmp0.ANTHROPIC_API_HOST ? this.stripProtocol(tmp0.ANTHROPIC_API_HOST) : "";
     const tmp9 = tmp0.BYOK1_OPENAI_API_HOST ? this.stripProtocol(tmp0.BYOK1_OPENAI_API_HOST) : tmp0.OPENAI_API_HOST ? this.stripProtocol(tmp0.OPENAI_API_HOST) : tmp8;
     const tmp10 = tmp0.BYOK1_MODEL || tmp0.DEFAULT_MODEL || "";
-    tmp6.push("", "# ─── 兼容 / 补全（镜像 BYOK #1）───", "ANTHROPIC_API_HOST=" + tmp8, "ANTHROPIC_API_KEY=" + (tmp0.BYOK1_ANTHROPIC_API_KEY || tmp0.ANTHROPIC_API_KEY || ""));
+    tmp6.push("", "# ─── Compatibility / Completion (mirror BYOK #1) ───", "ANTHROPIC_API_HOST=" + tmp8, "ANTHROPIC_API_KEY=" + (tmp0.BYOK1_ANTHROPIC_API_KEY || tmp0.ANTHROPIC_API_KEY || ""));
     if (tmp0.BYOK1_ANTHROPIC_API_PATH || tmp0.ANTHROPIC_API_PATH) {
       tmp6.push("ANTHROPIC_API_PATH=" + (tmp0.BYOK1_ANTHROPIC_API_PATH || tmp0.ANTHROPIC_API_PATH));
     }
@@ -508,7 +508,7 @@ class ProxyManager {
     if (tmp0.BYOK1_OPENAI_API_PATH || tmp0.OPENAI_API_PATH) {
       tmp6.push("OPENAI_API_PATH=" + (tmp0.BYOK1_OPENAI_API_PATH || tmp0.OPENAI_API_PATH));
     }
-    tmp6.push("", "# ─── 通用 ───");
+    tmp6.push("", "# ─── General ───");
     tmp6.push("HYBRID_PORT=" + this.getHybridPort(tmp0).toString());
     tmp6.push("INFERENCE_PORT=" + this.getInferencePort(tmp0).toString());
     if (tmp10) {
@@ -708,7 +708,7 @@ class ProxyManager {
     if (fs.existsSync(tmp0)) {
       return true;
     }
-    this.log("首次启动，安装代理依赖...");
+    this.log("First launch, installing proxy dependencies...");
     return new Promise(fn => {
       const tmp12 = (0, child_process_1.spawn)("npm", ["install", "--production", "--no-optional"], {
         cwd: this.proxyRoot,
@@ -719,11 +719,11 @@ class ProxyManager {
       tmp12.stderr?.on("data", arg0 => this.log("[npm] " + arg0.toString().trim()));
       tmp12.on("exit", arg0 => {
         if (arg0 === 0) {
-          this.log("依赖安装完成");
+          this.log("Dependencies installed successfully");
           fn(true);
         } else {
-          this.log("依赖安装失败 (code: " + arg0 + ")");
-          vscode.window.showErrorMessage("代理依赖安装失败，请手动在代理目录执行 npm install");
+          this.log("Dependency installation failed (code: " + arg0 + ")");
+          vscode.window.showErrorMessage("Proxy dependency installation failed, please manually run npm install in the proxy directory");
           fn(false);
         }
       });
@@ -773,15 +773,15 @@ class ProxyManager {
   async start(tmp0 = "both", tmp1) {
     this.clearStartMessages();
     if (this.hybridProcess) {
-      this.log("代理已在运行中");
+      this.log("Proxy is already running");
       return true;
     }
     const tmp2 = path.join(this.proxyRoot, "src", "hybrid-server.js");
     if (!fs.existsSync(tmp2)) {
-      const tmp02 = "错误: 找不到 hybrid-server.js: " + tmp2;
+      const tmp02 = "Error: Cannot find hybrid-server.js: " + tmp2;
       this.setStartError(tmp02);
-      this.log("查找路径: " + this.proxyRoot);
-      vscode.window.showErrorMessage("找不到代理脚本。如果是 VSIX 安装，请确保打包时包含了 proxy-scripts 目录。");
+      this.log("Search path: " + this.proxyRoot);
+      vscode.window.showErrorMessage("Proxy script not found. If this is a VSIX installation, ensure the proxy-scripts directory was included in the package.");
       return false;
     }
     if (!(await this.ensureDependencies())) {
@@ -796,7 +796,7 @@ class ProxyManager {
     let tmp6 = this.getInferencePort(tmp4);
     if (!(await this.isPortAvailable(tmp5))) {
       if (await this.isOurProxyRunning(tmp5)) {
-        this.log("端口 " + tmp5 + " 已有代理运行（来自其他窗口），复用中");
+        this.log("Port " + tmp5 + " already has a proxy running (from another window), reusing");
         this.externalProxy = true;
         this.activeHybridPort = tmp5;
         this.activeInferencePort = tmp6;
@@ -807,22 +807,22 @@ class ProxyManager {
         };
         const tmp13 = await this.reloadRuntimeConfig(tmp4, tmp03);
         if (tmp13.hybrid) {
-          this.log("已同步配置到共享代理: model=" + (tmp4.DEFAULT_MODEL || "default") + ", key=" + (tmp4.ANTHROPIC_API_KEY ? "set" : "empty"));
+          this.log("Configuration synced to shared proxy: model=" + (tmp4.DEFAULT_MODEL || "default") + ", key=" + (tmp4.ANTHROPIC_API_KEY ? "set" : "empty"));
         } else if (tmp13.errors.length > 0) {
-          this.log("共享代理配置同步失败: " + tmp13.errors.join("; "));
+          this.log("Shared proxy configuration sync failed: " + tmp13.errors.join("; "));
         }
         this.updateStatusBar();
         await this.ensureDevinDesktopHttpProxySettings(tmp5);
         return true;
       }
       const tmp02 = this.getPortOccupantDetail(tmp5);
-      const tmp12 = "代理启动失败：Hybrid 端口 " + tmp5 + " 已被占用" + (tmp02 ? "（" + tmp02 + "）" : "") + "。请关闭占用进程、修改端口，或先强制重启 LS 后再启动。";
+      const tmp12 = "Proxy start failed: Hybrid port " + tmp5 + " is already in use" + (tmp02 ? " (" + tmp02 + ")" : "") + ". Please close the occupying process, change the port, or force restart LS before starting.";
       this.setStartError(tmp12);
       return false;
     }
     if (!tmp4.ANTHROPIC_API_KEY) {
-      this.log("警告: 未配置 ANTHROPIC_API_KEY");
-      vscode.window.showWarningMessage("未配置 API Key，请先在控制面板中设置");
+      this.log("Warning: ANTHROPIC_API_KEY is not configured");
+      vscode.window.showWarningMessage("API Key is not configured, please set it in the control panel first");
     }
     let tmp7 = false;
     this.hybridProcess = (0, child_process_1.spawn)("node", [tmp2], {
@@ -856,10 +856,10 @@ class ProxyManager {
       }
     });
     this.hybridProcess.on("error", arg0 => {
-      this.log("hybrid-server 启动错误: " + arg0.message);
+      this.log("hybrid-server start error: " + arg0.message);
     });
     this.hybridProcess.on("exit", arg0 => {
-      this.log("hybrid-server 退出 (code: " + arg0 + ")");
+      this.log("hybrid-server exited (code: " + arg0 + ")");
       if (this.hybridProcess !== tmp8) {
         return;
       }
@@ -867,7 +867,7 @@ class ProxyManager {
       this.updateStatusBar();
       if (this.autoRestart && arg0 !== null && arg0 !== 0 && this.restartCount < 3) {
         this.restartCount++;
-        this.log("自动重启 (" + this.restartCount + "/3)...");
+        this.log("Auto-restarting (" + this.restartCount + "/3)...");
         setTimeout(() => this.start("both", tmp4), 2000);
       }
     });
@@ -881,7 +881,7 @@ class ProxyManager {
       setTimeout(() => {
         this.autoRestart = true;
       }, 1000);
-      const tmp02 = "代理启动失败：Hybrid 端口 " + tmp5 + " 未成功监听，请查看日志";
+      const tmp02 = "Proxy start failed: Hybrid port " + tmp5 + " failed to listen, please check the logs";
       this.setStartError(tmp02);
       return false;
     }
@@ -890,16 +890,16 @@ class ProxyManager {
     this.startTime = Date.now();
     this.requestCount = 0;
     this.restartCount = 0;
-    this.log("hybrid-server 已启动 (port " + tmp5 + ")");
+    this.log("hybrid-server started (port " + tmp5 + ")");
     if (tmp5 !== 3006 || tmp0 === "both" && tmp6 !== 3001) {
-      this.log("提示: 非默认端口；侧栏「保存配置」会按端口同步 Devin Desktop 补丁，修改后请重启 IDE。");
+      this.log("Note: Non-default port; 'Save Config' in the sidebar will sync Devin Desktop patches by port, please restart IDE after modification.");
     }
     this.updateStatusBar();
     await this.ensureDevinDesktopHttpProxySettings(tmp5);
     if (tmp0 === "both") {
       const tmp02 = path.join(this.proxyRoot, "src", "inference-proxy.js");
       if (!fs.existsSync(tmp02)) {
-        this.log("警告: 找不到 inference-proxy.js，已跳过内联补全代理");
+        this.log("Warning: inference-proxy.js not found, skipped inline completion proxy");
       } else {
         let tmp03 = tmp6;
         if (!(await this.isPortAvailable(tmp03))) {
@@ -907,7 +907,7 @@ class ProxyManager {
           const tmp13 = this.getPortOccupantDetail(tmp04);
           const tmp23 = await this.findAvailablePort(tmp04 + 1, [tmp5]);
           if (!tmp23) {
-            this.setStartWarning("Inference 端口 " + tmp04 + " 已被占用" + (tmp13 ? "（" + tmp13 + "）" : "") + "，未找到可用备用端口，仅启动 Chat 代理");
+            this.setStartWarning("Inference port " + tmp04 + " is already in use" + (tmp13 ? " (" + tmp13 + ")" : "") + ", no available backup port found, only Chat proxy started");
             return true;
           }
           tmp4.INFERENCE_PORT = String(tmp23);
@@ -919,7 +919,7 @@ class ProxyManager {
             INFERENCE_PORT: String(tmp23)
           };
           this.writeEnvConfig(tmp32);
-          this.setStartWarning("Inference 端口 " + tmp04 + " 已被占用" + (tmp13 ? "（" + tmp13 + "）" : "") + "，已自动切换到 " + tmp23 + " 并继续启动内联补全代理");
+          this.setStartWarning("Inference port " + tmp04 + " is already in use" + (tmp13 ? " (" + tmp13 + ")" : "") + ", automatically switched to " + tmp23 + " and continuing to start inline completion proxy");
         }
         let tmp12 = false;
         this.inferenceProcess = (0, child_process_1.spawn)("node", [tmp02], {
@@ -950,10 +950,10 @@ class ProxyManager {
           }
         });
         this.inferenceProcess.on("error", arg0 => {
-          this.log("inference-proxy 启动错误: " + arg0.message);
+          this.log("inference-proxy start error: " + arg0.message);
         });
         this.inferenceProcess.on("exit", arg0 => {
-          this.log("inference-proxy 退出 (code: " + arg0 + ")");
+          this.log("inference-proxy exited (code: " + arg0 + ")");
           if (this.inferenceProcess !== tmp22) {
             return;
           }
@@ -970,10 +970,10 @@ class ProxyManager {
           if (this.activeInferencePort === tmp03) {
             this.activeInferencePort = undefined;
           }
-          vscode.window.showWarningMessage("Inference 代理启动失败：端口 " + tmp03 + " 未成功监听，仅启动了 Chat 代理");
+          vscode.window.showWarningMessage("Inference proxy start failed: port " + tmp03 + " failed to listen, only Chat proxy was started");
         } else {
           this.activeInferencePort = tmp03;
-          this.log("inference-proxy 已启动 (port " + tmp03 + ")");
+          this.log("inference-proxy started (port " + tmp03 + ")");
         }
       }
     }
@@ -990,7 +990,7 @@ class ProxyManager {
       this.activeInferencePort = undefined;
       this.killListeningPort(tmp1, "hybrid-server");
       this.killListeningPort(tmp2, "inference-proxy");
-      this.log("已停止共享代理");
+      this.log("Shared proxy stopped");
       this.restoreDevinDesktopHttpProxySettings();
       this.updateStatusBar();
       setTimeout(() => {

@@ -1,66 +1,66 @@
 /**
- * 网络请求重试工具模块
- * 提供统一的重试策略、错误分类和退避算法
+ * Network request retry utility module
+ * Provides unified retry strategies, error classification, and backoff algorithms
  */
 
-// 默认重试配置
+// Default retry configuration
 const DEFAULT_MAX_RETRIES = 3;
-const DEFAULT_RETRY_DELAYS = [1000, 2000, 5000]; // 毫秒
-const DEFAULT_TIMEOUT_RETRY_DELAYS = [500, 1500, 3000]; // 超时错误使用更快的重试
+const DEFAULT_RETRY_DELAYS = [1000, 2000, 5000]; // milliseconds
+const DEFAULT_TIMEOUT_RETRY_DELAYS = [500, 1500, 3000]; // Faster retries for timeout errors
 
-// 环境变量配置
+// Environment variable configuration
 const MAX_RETRIES = parseInt(process.env.MAX_RETRIES || String(DEFAULT_MAX_RETRIES), 10);
 const ENABLE_RETRY = process.env.ENABLE_RETRY !== "false";
 
 /**
- * 判断错误是否可重试
- * @param {Error|Object} error 错误对象
- * @param {number} statusCode HTTP 状态码
- * @returns {boolean} 是否可重试
+ * Determine if an error is retriable
+ * @param {Error|Object} error Error object
+ * @param {number} statusCode HTTP status code
+ * @returns {boolean} Whether it is retriable
  */
 export function isRetriableError(error, statusCode) {
   if (!ENABLE_RETRY) {
     return false;
   }
 
-  // 网络层错误（可重试）
+  // Network layer errors (retriable)
   const retriableNetworkCodes = [
-    "ETIMEDOUT",      // 连接超时
-    "ECONNRESET",     // 连接重置
-    "ECONNREFUSED",   // 连接被拒绝
-    "ENOTFOUND",      // DNS 解析失败
-    "EAI_AGAIN",      // DNS 临时失败
-    "ENETUNREACH",    // 网络不可达
-    "EHOSTUNREACH",   // 主机不可达
-    "EPIPE",          // 管道破裂
-    "ECONNABORTED"    // 连接中止
+    "ETIMEDOUT",      // Connection timed out
+    "ECONNRESET",     // Connection reset
+    "ECONNREFUSED",   // Connection refused
+    "ENOTFOUND",      // DNS resolution failed
+    "EAI_AGAIN",      // DNS temporary failure
+    "ENETUNREACH",    // Network unreachable
+    "EHOSTUNREACH",   // Host unreachable
+    "EPIPE",          // Broken pipe
+    "ECONNABORTED"    // Connection aborted
   ];
 
   if (error && error.code && retriableNetworkCodes.includes(error.code)) {
     return true;
   }
 
-  // HTTP 状态码错误（可重试）
-  // 502: Bad Gateway (上游服务器错误)
-  // 503: Service Unavailable (服务不可用)
-  // 504: Gateway Timeout (网关超时)
-  // 408: Request Timeout (请求超时)
-  // 429: Too Many Requests (限流，需特殊处理)
+  // HTTP status code errors (retriable)
+  // 502: Bad Gateway (Upstream server error)
+  // 503: Service Unavailable (Service unavailable)
+  // 504: Gateway Timeout (Gateway timeout)
+  // 408: Request Timeout (Request timeout)
+  // 429: Too Many Requests (Rate limited, needs special handling)
   if (statusCode === 502 || statusCode === 503 || statusCode === 504 || statusCode === 408) {
     return true;
   }
 
-  // 限流错误（429）- 可重试但需要更长的延迟
+  // Rate limit error (429) - Retriable but requires longer delay
   if (statusCode === 429) {
     return true;
   }
 
-  // 不可重试的错误
-  // 4xx 客户端错误（除了 408, 429）
-  // 401: Unauthorized (认证失败)
-  // 403: Forbidden (权限不足)
-  // 400: Bad Request (参数错误)
-  // 404: Not Found (资源不存在)
+  // Non-retriable errors
+  // 4xx Client errors (except 408, 429)
+  // 401: Unauthorized (Authentication failed)
+  // 403: Forbidden (Insufficient permissions)
+  // 400: Bad Request (Parameter error)
+  // 404: Not Found (Resource does not exist)
   if (statusCode >= 400 && statusCode < 500 && statusCode !== 408 && statusCode !== 429) {
     return false;
   }
@@ -69,63 +69,63 @@ export function isRetriableError(error, statusCode) {
 }
 
 /**
- * 判断是否为超时错误
- * @param {Error|Object} error 错误对象
- * @returns {boolean} 是否为超时错误
+ * Determine if it is a timeout error
+ * @param {Error|Object} error Error object
+ * @returns {boolean} Whether it is a timeout error
  */
 export function isTimeoutError(error) {
   return error && (error.code === "ETIMEDOUT" || error.timeout === true);
 }
 
 /**
- * 计算重试延迟时间（指数退避算法）
- * @param {number} retryCount 当前重试次数（从 0 开始）
- * @param {number} statusCode HTTP 状态码
- * @param {Object} headers 响应头
- * @param {boolean} isTimeout 是否为超时错误
- * @returns {number} 延迟毫秒数
+ * Calculate retry delay time (exponential backoff algorithm)
+ * @param {number} retryCount Current retry count (starting from 0)
+ * @param {number} statusCode HTTP status code
+ * @param {Object} headers Response headers
+ * @param {boolean} isTimeout Whether it is a timeout error
+ * @returns {number} Delay in milliseconds
  */
 export function calculateRetryDelay(retryCount, statusCode = 0, headers = {}, isTimeout = false) {
-  // 429 限流错误：优先使用 Retry-After 头
+  // 429 Rate limit error: Prioritize using Retry-After header
   if (statusCode === 429) {
     const retryAfter = headers["retry-after"] || headers["Retry-After"];
     if (retryAfter) {
       const delaySeconds = parseInt(retryAfter, 10);
       if (!isNaN(delaySeconds)) {
-        // Retry-After 可能是秒数或时间戳
+        // Retry-After could be seconds or a timestamp
         if (delaySeconds > 1000000000) {
-          // 看起来像时间戳
+          // Looks like a timestamp
           return Math.max(0, delaySeconds * 1000 - Date.now());
         }
-        // 秒数，最大等待 60 秒
+        // Seconds, wait at most 60 seconds
         return Math.min(delaySeconds * 1000, 60000);
       }
     }
-    // 没有 Retry-After 头，使用默认的长延迟
+    // No Retry-After header, use default long delay
     return 10000 + retryCount * 5000; // 10s, 15s, 20s
   }
 
-  // 超时错误使用更快的重试策略
+  // Timeout errors use a faster retry strategy
   const delays = isTimeout ? DEFAULT_TIMEOUT_RETRY_DELAYS : DEFAULT_RETRY_DELAYS;
 
   if (retryCount < delays.length) {
     return delays[retryCount];
   }
 
-  // 超出预定义延迟，使用指数退避（最大 30 秒）
+  // Beyond predefined delays, use exponential backoff (max 30 seconds)
   const exponentialDelay = Math.min(1000 * Math.pow(2, retryCount), 30000);
 
-  // 添加随机抖动（±20%）避免惊群效应
+  // Add random jitter (±20%) to avoid thundering herd effect
   const jitter = exponentialDelay * (0.8 + Math.random() * 0.4);
 
   return Math.floor(jitter);
 }
 
 /**
- * 通用的重试包装器（Promise 风格）
- * @param {Function} fn 要执行的异步函数
- * @param {Object} options 重试选项
- * @returns {Promise} 执行结果
+ * Generic retry wrapper (Promise style)
+ * @param {Function} fn Async function to execute
+ * @param {Object} options Retry options
+ * @returns {Promise} Execution result
  */
 export async function retryWithBackoff(fn, options = {}) {
   const {
@@ -147,7 +147,7 @@ export async function retryWithBackoff(fn, options = {}) {
       lastStatusCode = error.statusCode || error.status || 0;
       lastHeaders = error.headers || {};
 
-      // 检查是否可重试
+      // Check if retriable
       const canRetry = shouldRetry(error, lastStatusCode);
       const isLastAttempt = attempt >= maxRetries;
 
@@ -155,11 +155,11 @@ export async function retryWithBackoff(fn, options = {}) {
         throw error;
       }
 
-      // 计算延迟
+      // Calculate delay
       const isTimeout = isTimeoutError(error);
       const delay = calculateRetryDelay(attempt, lastStatusCode, lastHeaders, isTimeout);
 
-      // 回调通知
+      // Callback notification
       if (onRetry) {
         onRetry(attempt + 1, maxRetries, delay, error);
       } else {
@@ -167,7 +167,7 @@ export async function retryWithBackoff(fn, options = {}) {
         console.log(`  ↩️  [${context}] Retry ${attempt + 1}/${maxRetries} after ${delay}ms (${errorDesc})`);
       }
 
-      // 等待后重试
+      // Retry after waiting
       await sleep(delay);
     }
   }
@@ -176,10 +176,10 @@ export async function retryWithBackoff(fn, options = {}) {
 }
 
 /**
- * 包装 HTTP 请求，添加重试能力（基于回调）
- * @param {Function} requestFn 发起请求的函数，接收 (resolve, reject, attempt) 参数
- * @param {Object} options 重试选项
- * @returns {Promise} 请求结果
+ * Wrap HTTP request, adding retry capability (callback-based)
+ * @param {Function} requestFn Function to initiate request, receives (resolve, reject, attempt) parameters
+ * @param {Object} options Retry options
+ * @returns {Promise} Request result
  */
 export function retryHttpRequest(requestFn, options = {}) {
   const {
@@ -195,7 +195,7 @@ export function retryHttpRequest(requestFn, options = {}) {
       requestFn(
         resolve,
         (error, statusCode = 0, headers = {}) => {
-          // 判断是否可重试
+          // Determine if retriable
           const canRetry = isRetriableError(error, statusCode);
           const isLastAttempt = attempt >= maxRetries;
 
@@ -204,11 +204,11 @@ export function retryHttpRequest(requestFn, options = {}) {
             return;
           }
 
-          // 计算延迟
+          // Calculate delay
           const isTimeout = isTimeoutError(error);
           const delay = calculateRetryDelay(attempt, statusCode, headers, isTimeout);
 
-          // 回调通知
+          // Callback notification
           if (onRetry) {
             onRetry(attempt + 1, maxRetries, delay, error);
           } else {
@@ -216,7 +216,7 @@ export function retryHttpRequest(requestFn, options = {}) {
             console.log(`  ↩️  [${context}] Retry ${attempt + 1}/${maxRetries} after ${delay}ms (${errorDesc})`);
           }
 
-          // 延迟后重试
+          // Retry after delay
           attempt++;
           setTimeout(attemptRequest, delay);
         },
@@ -229,28 +229,27 @@ export function retryHttpRequest(requestFn, options = {}) {
 }
 
 /**
- * 简单的 sleep 函数
- * @param {number} ms 毫秒数
- * @returns {Promise} 延迟 Promise
+ * Simple sleep function
+ * @param {number} ms Number of milliseconds
+ * @returns {Promise} Delay Promise
  */
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 /**
- * 电路熔断器（防止级联失败）
+ * Circuit Breaker (prevents cascading failures)
  */
 export class CircuitBreaker {
   constructor(options = {}) {
-    this.failureThreshold = options.failureThreshold || 5; // 连续失败次数阈值
-    this.resetTimeout = options.resetTimeout || 60000; // 熔断后恢复时间（毫秒）
+    this.failureThreshold = options.failureThreshold || 5; // Threshold for consecutive failures
+    this.resetTimeout = options.resetTimeout || 60000; // Recovery time after tripping (milliseconds)
     this.failureCount = 0;
     this.lastFailureTime = 0;
     this.state = "CLOSED"; // CLOSED, OPEN, HALF_OPEN
   }
-
   /**
-   * 记录成功
+   * Record success
    */
   recordSuccess() {
     this.failureCount = 0;
@@ -261,7 +260,7 @@ export class CircuitBreaker {
   }
 
   /**
-   * 记录失败
+   * Record failure
    */
   recordFailure() {
     this.failureCount++;
@@ -274,8 +273,8 @@ export class CircuitBreaker {
   }
 
   /**
-   * 检查是否允许请求通过
-   * @returns {boolean} 是否允许
+   * Check if request is allowed to pass through
+   * @returns {boolean} Whether it is allowed
    */
   allowRequest() {
     if (this.state === "CLOSED") {
@@ -283,7 +282,7 @@ export class CircuitBreaker {
     }
 
     if (this.state === "OPEN") {
-      // 检查是否可以进入半开状态
+      // Check if it can enter half-open state
       if (Date.now() - this.lastFailureTime > this.resetTimeout) {
         this.state = "HALF_OPEN";
         console.log("  🔓 Circuit breaker: state changed to HALF_OPEN (attempting recovery)");
@@ -292,13 +291,13 @@ export class CircuitBreaker {
       return false;
     }
 
-    // HALF_OPEN 状态，允许少量请求尝试恢复
+    // HALF_OPEN state, allow a small number of requests to attempt recovery
     return true;
   }
 
   /**
-   * 获取当前状态
-   * @returns {string} 状态
+   * Get current state
+   * @returns {string} State
    */
   getState() {
     return this.state;
@@ -306,11 +305,12 @@ export class CircuitBreaker {
 }
 
 /**
- * 为特定服务创建专用的熔断器实例
+ * Create dedicated circuit breaker instances for specific services
  */
 export const serviceCircuitBreakers = {
   anthropic: new CircuitBreaker({ failureThreshold: 10, resetTimeout: 60000 }),
   openai: new CircuitBreaker({ failureThreshold: 10, resetTimeout: 60000 }),
   voyage: new CircuitBreaker({ failureThreshold: 5, resetTimeout: 30000 }),
   duckduckgo: new CircuitBreaker({ failureThreshold: 5, resetTimeout: 30000 })
+};
 };

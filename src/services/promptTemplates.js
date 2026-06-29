@@ -1,10 +1,10 @@
 'use strict';
 
 /**
- * 系统提示词模板（纯数据）
+ * System prompt templates (pure data)
  *
- * 从 sidebarProvider.js 抽离的常量数据。无任何依赖，便于复用与测试。
- * 内容逐字保留，保证行为不变。
+ * Constant data extracted from sidebarProvider.js. No dependencies, easy to reuse and test.
+ * Content is preserved verbatim to ensure behavior remains unchanged.
  */
 
 const DEFAULT_SYSTEM_PROMPT = [
@@ -16,14 +16,14 @@ const DEFAULT_SYSTEM_PROMPT = [
 const BUILT_IN_PROMPT_TEMPLATES = [
   {
     id: 'default',
-    label: '默认工程助手',
-    description: '通用编码、调试、代码审查',
+    label: 'Default Engineering Assistant',
+    description: 'General coding, debugging, code review',
     content: DEFAULT_SYSTEM_PROMPT,
   },
   {
     id: 'code-review',
-    label: '代码审查增强',
-    description: '优先发现逻辑风险、配置污染和回归点',
+    label: 'Code Review Enhanced',
+    description: 'Prioritize identifying logical risks, configuration pollution, and regression points',
     content: [
       DEFAULT_SYSTEM_PROMPT,
       '',
@@ -35,8 +35,8 @@ const BUILT_IN_PROMPT_TEMPLATES = [
   },
   {
     id: 'slow-request',
-    label: '慢请求诊断',
-    description: '定位代理、模型加载、上游首包和网络耗时',
+    label: 'Slow Request Diagnosis',
+    description: 'Locate proxy, model loading, upstream first-packet, and network latency',
     content: [
       DEFAULT_SYSTEM_PROMPT,
       '',
@@ -48,8 +48,8 @@ const BUILT_IN_PROMPT_TEMPLATES = [
   },
   {
     id: 'frontend-ui',
-    label: '前端 UI 实现',
-    description: '侧重交互、布局、状态反馈和可用性',
+    label: 'Frontend UI Implementation',
+    description: 'Focus on interaction, layout, state feedback, and usability',
     content: [
       DEFAULT_SYSTEM_PROMPT,
       '',
@@ -60,8 +60,8 @@ const BUILT_IN_PROMPT_TEMPLATES = [
   },
   {
     id: 'backend-debug',
-    label: '后端接口调试',
-    description: '侧重接口链路、错误处理和运行时状态',
+    label: 'Backend Interface Debugging',
+    description: 'Focus on interface chain, error handling, and runtime state',
     content: [
       DEFAULT_SYSTEM_PROMPT,
       '',
@@ -72,8 +72,8 @@ const BUILT_IN_PROMPT_TEMPLATES = [
   },
   {
     id: 'zh-concise',
-    label: '中文简洁模式',
-    description: '中文回复，直接给结论和执行结果',
+    label: 'Chinese Concise Mode',
+    description: 'Respond in Chinese, provide conclusions and execution results directly',
     content: [
       DEFAULT_SYSTEM_PROMPT,
       '',

@@ -13,19 +13,19 @@ test("requiresConfiguredDefaultModel blocks __DEFAULT__ models when not configur
   assert.equal(
     requiresConfiguredDefaultModel("MODEL_GOOGLE_GEMINI_2_5_FLASH"),
     true,
-    "应拦截未配置的 Gemini __DEFAULT__ 模型"
+    "Should block unconfigured Gemini __DEFAULT__ model"
   );
 
   assert.equal(
     requiresConfiguredDefaultModel("MODEL_CHAT"),
     true,
-    "应拦截未配置的 MODEL_CHAT"
+    "Should block unconfigured MODEL_CHAT"
   );
 
   assert.equal(
     requiresConfiguredDefaultModel("MODEL_CLAUDE_4_OPUS"),
     true,
-    "应拦截未配置的 Claude __DEFAULT__ 模型"
+    "Should block unconfigured Claude __DEFAULT__ model"
   );
 });
 
@@ -38,13 +38,13 @@ test("requiresConfiguredDefaultModel allows __DEFAULT__ when configured", () => 
   assert.equal(
     requiresConfiguredDefaultModel("MODEL_GOOGLE_GEMINI_2_5_FLASH"),
     false,
-    "配置后应允许 Gemini __DEFAULT__ 模型"
+    "Should allow Gemini __DEFAULT__ model after configuration"
   );
 
   assert.equal(
     requiresConfiguredDefaultModel("MODEL_CHAT"),
     false,
-    "配置后应允许 MODEL_CHAT"
+    "Should allow MODEL_CHAT after configuration"
   );
 });
 
@@ -52,19 +52,19 @@ test("requiresConfiguredDefaultModel checks BYOK slots independently", () => {
   setRuntimeConfig({
     defaultModel: "gpt-5.5",
     BYOK1_MODEL: "gpt-5.5",
-    BYOK2_MODEL: ""  // BYOK #2 未配置
+    BYOK2_MODEL: ""  // BYOK #2 not configured
   });
 
   assert.equal(
     requiresConfiguredDefaultModel("MODEL_CLAUDE_4_OPUS_BYOK"),
     false,
-    "BYOK #1 配置后应允许"
+    "Should allow when BYOK #1 is configured"
   );
 
   assert.equal(
     requiresConfiguredDefaultModel("MODEL_CLAUDE_4_OPUS_THINKING_BYOK"),
     true,
-    "BYOK #2 未配置时应拦截"
+    "Should block when BYOK #2 is not configured"
   );
 });
 
@@ -77,12 +77,12 @@ test("requiresConfiguredDefaultModel allows explicit model names", () => {
   assert.equal(
     requiresConfiguredDefaultModel("claude-opus-4-8"),
     false,
-    "显式模型名不需要默认配置"
+    "Explicit model names do not require default configuration"
   );
 
   assert.equal(
     requiresConfiguredDefaultModel("gpt-5.4"),
     false,
-    "显式 GPT 模型名不需要默认配置"
+    "Explicit GPT model names do not require default configuration"
   );
 });

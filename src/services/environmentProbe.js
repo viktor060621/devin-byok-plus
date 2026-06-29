@@ -1,10 +1,10 @@
 'use strict';
 
 /**
- * 环境探测：无状态 I/O 工具（进程命令行、端口占用、产品信息、模型流探测）
+ * Environment Probe: Stateless I/O tools (process command line, port occupancy, product information, model stream probe)
  *
- * 从 sidebarProvider.js 抽离。均不依赖 Provider 实例状态：
- * 需要 vscode 的函数通过参数注入。实现逐字保留，保证行为不变。
+ * Extracted from sidebarProvider.js. None depend on the Provider instance state:
+ * Functions requiring vscode are injected via parameters. Implementation is preserved verbatim to ensure behavior remains unchanged.
  */
 
 const net = require('net');
@@ -16,7 +16,7 @@ const { ensureGatewayUrl } = require('../utils/gatewayUrl');
 const diagnostics = require('./diagnostics');
 
 /**
- * 执行外部命令并返回 stdout 文本
+ * Executes an external command and returns stdout text
  */
 function execFileText(file, args, timeout) {
   return new Promise((resolve, reject) => {
@@ -36,7 +36,7 @@ function execFileText(file, args, timeout) {
 }
 
 /**
- * 检测端口是否空闲
+ * Detects if a port is free
  */
 function isPortFree(port) {
   return new Promise((resolve) => {
@@ -48,7 +48,7 @@ function isPortFree(port) {
 }
 
 /**
- * 读取与 Devin/Windsurf 相关的进程命令行
+ * Reads process command lines related to Devin/Windsurf
  */
 async function readWindsurfProcessCommandLines() {
   let out = '';
@@ -77,8 +77,8 @@ async function readWindsurfProcessCommandLines() {
 }
 
 /**
- * 读取 Windsurf/IDE 的 product.json 信息
- * @param {object} vscode - 注入的 vscode 模块
+ * Reads product.json information for Windsurf/IDE
+ * @param {object} vscode - Injected vscode module
  */
 function readWindsurfProductInfo(vscode) {
   const appRoot = vscode.env.appRoot || '';
@@ -124,7 +124,7 @@ function readWindsurfProductInfo(vscode) {
 }
 
 /**
- * 列出占用指定端口的监听进程
+ * Lists listening processes occupying the specified port
  */
 async function getPortListeners(port) {
   if (!port) {
@@ -153,28 +153,28 @@ async function getPortListeners(port) {
       .filter(Boolean);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    return ['读取监听进程失败：' + diagnostics.sanitizeDiagnosticText(msg)];
+    return ['Failed to read listening processes: ' + diagnostics.sanitizeDiagnosticText(msg)];
   }
 }
 
 /**
- * 用配置的默认模型对上游发起一次流式探测，判断首包/链路是否正常
+ * Performs a streaming probe to the upstream using the configured default model to determine if the first packet/link is normal
  */
 async function probeConfiguredModelStream(config) {
   const requested = String(config.DEFAULT_MODEL || '').trim();
   const model = requested.replace(/-thinking$/i, '');
   const apiKey = config.ANTHROPIC_API_KEY || config.OPENAI_API_KEY || '';
   if (!model) {
-    return { ok: false, model: requested || '--', detail: '未设置默认模型' };
+    return { ok: false, model: requested || '--', detail: 'Default model not set' };
   }
   if (!apiKey) {
-    return { ok: false, model, detail: '未配置 API Key' };
+    return { ok: false, model, detail: 'API Key not configured' };
   }
   if (/^(gpt-|MODEL_GPT)/i.test(model)) {
     return {
       ok: false,
       model,
-      detail: '当前探测先覆盖 Claude/Opus 流式链路，请切换默认模型后再测',
+      detail: 'Current probe covers Claude/Opus streaming links first, please switch the default model before testing',
     };
   }
   const host = config.ANTHROPIC_API_HOST || '';
@@ -233,11 +233,11 @@ async function probeConfiguredModelStream(config) {
           }
           const sseErr = diagnostics.classifyProbeSseError(buf);
           if (sseErr) {
-            finish(false, sseErr + '；首包 ' + firstByteMs + 'ms，总耗时 ' + (Date.now() - startedAt) + 'ms');
+            finish(false, sseErr + '; first packet ' + firstByteMs + 'ms, total time ' + (Date.now() - startedAt) + 'ms');
             return;
           }
           if (/event:\s*message_stop|event:\s*content_block_delta|data:\s*\[DONE\]/i.test(buf)) {
-            finish(true, 'HTTP 200，首包 ' + firstByteMs + 'ms，总耗时 ' + (Date.now() - startedAt) + 'ms');
+            finish(true, 'HTTP 200, first packet ' + firstByteMs + 'ms, total time ' + (Date.now() - startedAt) + 'ms');
           }
         });
         res.on('end', () => {
@@ -253,8 +253,8 @@ async function probeConfiguredModelStream(config) {
           finish(
             firstByteMs !== undefined,
             firstByteMs !== undefined
-              ? 'HTTP 200，首包 ' + firstByteMs + 'ms，流已结束'
-              : 'HTTP 200，但未收到流式数据，可能被网关转成非 SSE 响应或上游无首包'
+              ? 'HTTP 200, first packet ' + firstByteMs + 'ms, stream ended'
+              : 'HTTP 200, but no streaming data received, possibly converted to non-SSE response by gateway or no first packet from upstream'
           );
         });
       }
@@ -267,9 +267,9 @@ async function probeConfiguredModelStream(config) {
     req.on('timeout', () =>
       finish(
         false,
-        '请求超时，' +
+        'Request timed out, not completed within ' +
           (Date.now() - startedAt) +
-          'ms 内未完成；可能是上游首包过慢、模型排队或网络链路阻塞'
+          'ms; possibly slow upstream first packet, model queuing, or network link congestion'
       )
     );
     req.end(payload);

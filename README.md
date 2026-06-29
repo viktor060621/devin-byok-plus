@@ -1,163 +1,163 @@
 # Devin BYOK Plus
 
-> **非官方社区工具** — 与 Devin Desktop（原 Windsurf）、Codeium / Cognition 无隶属或授权关系。使用前请阅读 [DISCLAIMER.md](docs/DISCLAIMER.md)、[SECURITY.md](docs/SECURITY.md) 与 [CONTRIBUTING.md](docs/CONTRIBUTING.md)。
+> **Unofficial community tool** — Not affiliated with or endorsed by Devin Desktop (formerly Windsurf), Codeium, or Cognition. Please read [DISCLAIMER.md](docs/DISCLAIMER.md), [SECURITY.md](docs/SECURITY.md), and [CONTRIBUTING.md](docs/CONTRIBUTING.md) before use.
 
-Devin Desktop BYOK 增强版 — 多模型路由、双槽位、思考强度控制，使用自己的 API Key 连接 Claude / GPT / Gemini 模型。
+Devin Desktop BYOK Enhanced — Multi-model routing, dual slots, thinking effort control. Use your own API keys to connect Claude / GPT / Gemini models.
 
-> **更名说明：** 2026 年 6 月起 Windsurf 已更名为 [Devin Desktop](https://devin.ai/desktop/)。本项目同步更名为 **Devin BYOK Plus**，并保留对旧版 Windsurf 安装路径的兼容。
+> **Rename notice:** As of June 2026, Windsurf has been renamed to [Devin Desktop](https://devin.ai/desktop/). This project has been renamed to **Devin BYOK Plus** accordingly, while retaining compatibility with legacy Windsurf installation paths.
 
-## 致谢
+## Acknowledgments
 
-**本项目 fork 自 [ycx932436/devin-byok-bridge](https://github.com/ycx932436/devin-byok-bridge)，在原作者出色工作的基础上进行功能扩展与持续维护。**
+**This project is forked from [ycx932436/devin-byok-bridge](https://github.com/ycx932436/devin-byok-bridge), with feature extensions and ongoing maintenance built upon the original author's excellent work.**
 
-衷心感谢原作者 [@ycx932436](https://github.com/ycx932436) 打下的坚实基础，开创了 Devin Desktop BYOK 本地代理的先河。本仓库在原有基础上的增强包括：
+Sincere thanks to the original author [@ycx932436](https://github.com/ycx932436) for laying the solid foundation and pioneering the Devin Desktop BYOK local proxy. Enhancements in this repository include:
 
-- 请求重试与熔断机制
-- 持续的 bug 修复与文档完善
+- Request retry and circuit breaker mechanisms
+- Ongoing bug fixes and documentation improvements
 
-**再次向原作者致敬，感谢开源精神！**
+**A heartfelt tribute to the original author — thank you for the open-source spirit!**
 
-**设计定位：** 仅在本机运行（默认 `127.0.0.1`），代理与配置由用户自行管理，**不面向公网或多用户部署**。
+**Design philosophy:** Runs locally only (default `127.0.0.1`), proxy and configuration are self-managed by the user, **not intended for public internet or multi-user deployment**.
 
-- 插件 ID：`devin-byok-plus`
-- 显示名：Devin BYOK Plus
-- 维护者 / Publisher：`jornlin`
-- 版本：2.1.1
-- 仓库：https://github.com/jornlin/devin-byok-plus
+- Extension ID: `devin-byok-plus`
+- Display name: Devin BYOK Plus
+- Maintainer / Publisher: `jornlin`
+- Version: 2.1.1
+- Repository: https://github.com/jornlin/devin-byok-plus
 
-## 安装
+## Installation
 
-在 Devin Desktop / VS Code 中：
+In Devin Desktop / VS Code:
 
 1. `Ctrl+Shift+P` → **Extensions: Install Extension from Location...**
-2. 克隆或下载本仓库，选择仓库根目录（`devin-byok-plus/`）
+2. Clone or download this repository, select the repository root directory (`devin-byok-plus/`)
 
-若已打包 VSIX，也可使用 **Install from VSIX...**（请使用本仓库构建的 VSIX，**勿**将含本地配置的 VSIX 提交到 Git）。
+If you have a pre-built VSIX, you can also use **Install from VSIX...** (please use the VSIX built from this repository — **do not** commit a VSIX containing local configuration to Git).
 
-## 快速开始
+## Quick Start
 
-1. 点击左侧 **Devin BYOK Plus** 图标打开控制面板
-2. 在 **BYOK #1** 和 **BYOK #2** 分别填写 Base URL（可选）、API Key，或点击 **导入 Claude 配置** / **导入 GPT 配置** 读取 `~/.claude` / `~/.codex` 用户配置
-3. 各自点击 **加载模型**，选择模型；导入配置会自动保存并尝试加载模型；Claude / GPT / Gemini 会显示对应厂商的思考强度选项
-4. 点击 **一键启动**
-5. 在 **补丁管理** 中安装补丁，然后 **重载窗口**
+1. Click the **Devin BYOK Plus** icon on the left sidebar to open the control panel
+2. For **BYOK #1** and **BYOK #2**, fill in Base URL (optional) and API Key, or click **Import Claude Config** / **Import GPT Config** to read `~/.claude` / `~/.codex` user configuration
+3. Click **Load Models** for each slot and select a model; imported configs are auto-saved and will attempt to load models; Claude / GPT / Gemini will display their respective provider-specific thinking effort options
+4. Click **One-Click Start**
+5. Install patches in **Patch Management**, then **Reload Window**
 
-> **💡 自动保存提示**：配置字段（API Key、模型、端口等）会在输入后自动保存（650ms 防抖），无需手动点击"保存配置"按钮。显式保存仍会显示成功提示。
+> **💡 Auto-save tip**: Config fields (API Key, model, port, etc.) are automatically saved after input (650ms debounce) — no need to manually click "Save Config". Explicit save will still show a success notification.
 
-## 双 BYOK 配置
+## Dual BYOK Configuration
 
-两套代理完全独立，可指向不同网关、不同 Key、不同模型。
+Both proxy slots are fully independent and can point to different gateways, different keys, and different models.
 
-| 槽位 | Devin Desktop 中选择 | 用途 |
-|------|----------------------|------|
-| **BYOK #1** | `Claude Opus 4 BYOK` | 主代理槽位 |
-| **BYOK #2** | `Claude Opus 4 Thinking BYOK` | 第二代理槽位（常用于思考模型） |
+| Slot | Selection in Devin Desktop | Purpose |
+|------|---------------------------|---------|
+| **BYOK #1** | `Claude Opus 4 BYOK` | Primary proxy slot |
+| **BYOK #2** | `Claude Opus 4 Thinking BYOK` | Secondary proxy slot (commonly used for thinking models) |
 
-在侧栏选什么模型，Devin Desktop 走对应槽位时就用那个模型（Claude 或 GPT 均可）。
+Whatever model you select in the sidebar, Devin Desktop will use that model (Claude or GPT) when routing through the corresponding slot.
 
-## 思考强度
+## Thinking Effort
 
-切换模型后，下拉选项会**按厂商自动变化**（标签也会更新）：
+After switching models, the dropdown options **auto-update by provider** (labels also update):
 
-| 厂商 | 标签示例 | 后端映射 |
-|------|----------|----------|
-| **Claude** | `Claude · adaptive / budget_tokens` | adaptive + effort，或 `budget_tokens` |
+| Provider | Label Example | Backend Mapping |
+|----------|---------------|-----------------|
+| **Claude** | `Claude · adaptive / budget_tokens` | adaptive + effort, or `budget_tokens` |
 | **GPT** | `GPT · reasoning.effort` | `reasoning.effort` |
 | **Gemini** | `Gemini 3.5 Flash · thinking_level` | `thinking_config.thinking_level` |
 
-每个 BYOK 槽位可单独设置：
+Each BYOK slot can be configured independently:
 
-| 档位 | 值 | Claude | GPT | Gemini（3.5 Flash 标准） |
-|------|-----|--------|-----|--------------------------|
-| 默认/关闭 | （空） | 不启用思考 | 不启用 reasoning | 不覆盖，API 默认 `medium` |
-| Minimal | `minimal` | — | — | 最低思考 / 最低延迟 |
-| 低 | `low` | budget 5k / adaptive | `reasoning.effort=low` | `thinking_level=low` |
-| 中 | `medium` | budget 10k / adaptive | `reasoning.effort=medium` | `thinking_level=medium`（默认） |
-| 高 | `high` | budget 20k / adaptive | `reasoning.effort=high` | `thinking_level=high` |
-| 极高 | `xhigh` | budget 32k / adaptive | `reasoning.effort=xhigh` | 映射为 `high` |
-| Max | `max` | adaptive `effort=max` | — | 映射为 `high` |
+| Level | Value | Claude | GPT | Gemini (3.5 Flash standard) |
+|-------|-------|--------|-----|-----------------------------|
+| Default/Off | (empty) | No thinking | No reasoning | No override, API defaults to `medium` |
+| Minimal | `minimal` | — | — | Lowest thinking / lowest latency |
+| Low | `low` | budget 5k / adaptive | `reasoning.effort=low` | `thinking_level=low` |
+| Medium | `medium` | budget 10k / adaptive | `reasoning.effort=medium` | `thinking_level=medium` (default) |
+| High | `high` | budget 20k / adaptive | `reasoning.effort=high` | `thinking_level=high` |
+| Extra High | `xhigh` | budget 32k / adaptive | `reasoning.effort=xhigh` | Maps to `high` |
+| Max | `max` | adaptive `effort=max` | — | Maps to `high` |
 
-说明：
+Notes:
 
-- **Claude 新模型**（如 `claude-opus-4-8`、`claude-opus-4-7`、`claude-opus-4-6`、`claude-sonnet-4-6`）使用 `thinking: { type: "adaptive" }` + `output_config.effort`
-- **Claude 旧模型** 使用 `thinking: { type: "enabled", budget_tokens: N }`
-- **GPT** 默认走 OpenAI Responses API（`/v1/responses`），通过 `reasoning.effort` 控制；网关不支持时会自动回退到 `/v1/chat/completions`
-- **Gemini 3.x**（以 **3.5 Flash** 为准）使用 `thinking_config.thinking_level`（`minimal` / `low` / `medium` / `high`），**不要**与 `thinking_budget` 同传
-- **Gemini Chat Completions 回退** 会尽力传递 `thinking_config`；若网关不支持该扩展字段，会再降级为不带 thinking 的 Chat Completions
-- **Gemini 2.5** 等旧模型仍回退为 `thinking_budget` 数值映射
-- BYOK #2 在未选强度时，默认按 **中** 启用思考
-- **Bedrock / Claude thinking** 多轮历史中若存在无 `signature` 的 thinking 块，代理默认会剔除以避免 `signature: Field required`；如需保留可手动设置 `STRIP_UNSIGNED_THINKING=false`
+- **Claude new models** (e.g., `claude-opus-4-8`, `claude-opus-4-7`, `claude-opus-4-6`, `claude-sonnet-4-6`) use `thinking: { type: "adaptive" }` + `output_config.effort`
+- **Claude legacy models** use `thinking: { type: "enabled", budget_tokens: N }`
+- **GPT** defaults to OpenAI Responses API (`/v1/responses`) with `reasoning.effort` control; automatically falls back to `/v1/chat/completions` when gateway doesn't support it
+- **Gemini 3.x** (based on **3.5 Flash**) uses `thinking_config.thinking_level` (`minimal` / `low` / `medium` / `high`), **do not** pass `thinking_budget` at the same time
+- **Gemini Chat Completions fallback** will attempt to pass `thinking_config`; if the gateway doesn't support the extension field, it will further degrade to Chat Completions without thinking
+- **Gemini 2.5** and older models still fall back to `thinking_budget` numeric mapping
+- BYOK #2 defaults to **Medium** thinking when no effort level is selected
+- **Bedrock / Claude thinking** — if multi-turn history contains thinking blocks without `signature`, the proxy will strip them by default to avoid `signature: Field required`; to preserve them, manually set `STRIP_UNSIGNED_THINKING=false`
 
-## 模型路由
+## Model Routing
 
-| 上游类型 | 识别规则 | API 路径（默认） |
-|----------|----------|------------------|
+| Upstream Type | Detection Rules | API Path (default) |
+|---------------|----------------|-------------------|
 | Claude | `claude-*` / `MODEL_CLAUDE*` | `/v1/messages` |
-| GPT | `gpt-*` / `MODEL_GPT*` | `/v1/responses`，失败后回退 `/v1/chat/completions` |
-| Gemini | `gemini-*` / `MODEL_GOOGLE_GEMINI*` | `/v1/responses`，失败后回退 `/v1/chat/completions`（OpenAI 兼容） |
+| GPT | `gpt-*` / `MODEL_GPT*` | `/v1/responses`, falls back to `/v1/chat/completions` |
+| Gemini | `gemini-*` / `MODEL_GOOGLE_GEMINI*` | `/v1/responses`, falls back to `/v1/chat/completions` (OpenAI-compatible) |
 
-聊天请求按 Devin Desktop 所选 BYOK 槽位，读取对应槽位的 Host / Key / 模型 / 思考强度。
+Chat requests read the corresponding slot's Host / Key / Model / Thinking Effort based on the BYOK slot selected in Devin Desktop.
 
-若网关明确只支持传统 Chat Completions，可在侧栏 **高级路由** 中将 OpenAI API Path 改为 `/v1/chat/completions`，避免先探测 `/v1/responses`。代理会按网关能力缓存短期记忆回退结果，减少重复 500。
+If your gateway explicitly only supports legacy Chat Completions, you can set the OpenAI API Path to `/v1/chat/completions` in the sidebar **Advanced Routing** section to avoid probing `/v1/responses` first. The proxy caches short-term gateway capability fallback results to reduce repeated 500 errors.
 
-## 目录结构
+## Directory Structure
 
 ```
 devin-byok-plus/
 ├── package.json
 ├── src/
-│   ├── extension.js           # 插件入口
-│   ├── managers/              # 代理进程 / 补丁管理
+│   ├── extension.js           # Extension entry point
+│   ├── managers/              # Proxy process / patch management
 │   │   ├── proxyManager.js
 │   │   ├── patchManager.js
 │   │   ├── proxy-config.js
 │   │   ├── proxy-paths.js
 │   │   └── proxy-process.js
-│   ├── providers/             # 侧栏 WebView
+│   ├── providers/             # Sidebar WebView
 │   │   ├── sidebarProvider.js
 │   │   └── sidebar-utils.js
-│   ├── services/              # 业务服务（Provider 模块化拆分）
+│   ├── services/              # Business services (Provider modular split)
 │   │   ├── diagnostics.js
 │   │   ├── environmentProbe.js
-│   │   ├── externalConfigImporter.js  # 读取 ~/.claude / ~/.codex
+│   │   ├── externalConfigImporter.js  # Reads ~/.claude / ~/.codex
 │   │   ├── modelFetcher.js
 │   │   ├── promptTemplates.js
 │   │   └── thinkingEffort.js
-│   ├── utils/                 # 工具函数
-│   │   ├── gatewayUrl.js      # 网关 URL 协议推断
-│   │   ├── integrity.js       # 设备 ID / 版本
+│   ├── utils/                 # Utility functions
+│   │   ├── gatewayUrl.js      # Gateway URL protocol inference
+│   │   ├── integrity.js       # Device ID / version
 │   │   └── reloadWorkbench.js
-│   ├── views/                 # 视图模板与样式
+│   ├── views/                 # View templates and styles
 │   │   ├── sidebarHtml.js
 │   │   ├── sidebarTemplate.js
-│   │   ├── styles/sidebar.css # Tailwind CSS 源文件
-│   │   └── templates/         # HTML partials（config-tab、control-tab、system-tab、tutorial）
-│   └── proxy/                 # 代理服务源码（构建后复制到 proxy-scripts/src/）
-│       ├── hybrid-server.js   # 聊天 / 搜索 / embeddings（:3006）
-│       ├── inference-proxy.js # 代码补全（:3001）
+│   │   ├── styles/sidebar.css # Tailwind CSS source
+│   │   └── templates/         # HTML partials (config-tab, control-tab, system-tab, tutorial)
+│   └── proxy/                 # Proxy service source (copied to proxy-scripts/src/ after build)
+│       ├── hybrid-server.js   # Chat / search / embeddings (:3006)
+│       ├── inference-proxy.js # Code completion (:3001)
 │       ├── connect.js / proto.js / net-utils.js / ws-bridge.js / retry-utils.js
 │       ├── prompts/system-prompt.md
 │       └── handlers/
-│           ├── byok-slots.js          # 双 BYOK 槽位路由
-│           ├── models.js              # 运行时配置
-│           ├── chat.js                # 聊天 + 思考强度
-│           ├── gateway-capability.js  # 网关能力缓存
-│           ├── openai-request.js      # OpenAI 路径与回退转换
-│           ├── completions.js         # 补全（BYOK #1 Anthropic）
+│           ├── byok-slots.js          # Dual BYOK slot routing
+│           ├── models.js              # Runtime configuration
+│           ├── chat.js                # Chat + thinking effort
+│           ├── gateway-capability.js  # Gateway capability cache
+│           ├── openai-request.js      # OpenAI path and fallback conversion
+│           ├── completions.js         # Completions (BYOK #1 Anthropic)
 │           ├── anthropic-stream.js / openai-stream.js
-│           └── …                      # parse-request, embeddings, web-search 等
-├── proxy-scripts/             # 代理运行时目录
+│           └── …                      # parse-request, embeddings, web-search, etc.
+├── proxy-scripts/             # Proxy runtime directory
 │   ├── package.json
 │   ├── prompts/
-│   └── src/                   # [构建产物] 从 src/proxy/ 自动复制
-├── resources/                 # 图标等静态资源
-├── test/                      # 单元测试
-└── scripts/                   # 构建 / 打包 / 发布脚本
+│   └── src/                   # [Build artifact] Auto-copied from src/proxy/
+├── resources/                 # Icons and static assets
+├── test/                      # Unit tests
+└── scripts/                   # Build / package / release scripts
 ```
 
-## 环境变量
+## Environment Variables
 
-由插件写入 `proxy-scripts/.env`（该文件已被 `.gitignore` 排除）。手动配置时可参考模板：[proxy-scripts/.env.example](proxy-scripts/.env.example)。
+Written by the extension to `proxy-scripts/.env` (this file is excluded by `.gitignore`). For manual configuration, refer to the template: [proxy-scripts/.env.example](proxy-scripts/.env.example).
 
 ### BYOK #1
 
@@ -181,7 +181,7 @@ BYOK2_MODEL=
 BYOK2_THINKING_EFFORT=
 ```
 
-### 兼容 / 补全（镜像 BYOK #1）
+### Compatibility / Completion (mirrors BYOK #1)
 
 ```
 ANTHROPIC_API_HOST=
@@ -189,11 +189,11 @@ ANTHROPIC_API_KEY=
 OPENAI_API_HOST=
 OPENAI_API_KEY=
 DEFAULT_MODEL=
-OPENAI_REASONING_EFFORT=      # 镜像 BYOK1_THINKING_EFFORT
+OPENAI_REASONING_EFFORT=      # Mirrors BYOK1_THINKING_EFFORT
 OPENAI_THINKING_ENABLED=
 ```
 
-### 通用
+### General
 
 ```
 HYBRID_PORT=3006
@@ -202,220 +202,218 @@ MAX_TOKENS=16384
 COMPLETION_TIMEOUT_MS=12000
 SYSTEM_PROMPT_OVERRIDE=
 SYSTEM_PROMPT_PATH=
-PROXY_DEVICE_ID=              # 由扩展注入子进程
+PROXY_DEVICE_ID=              # Injected by extension into child process
 PROXY_CLIENT_VERSION=
-ADMIN_TOKEN=                  # 可选；设置后 /api/config POST 需 Bearer 鉴权
+ADMIN_TOKEN=                  # Optional; when set, /api/config POST requires Bearer auth
 ```
 
-可选环境变量（手动写入 `.env`）：
+Optional environment variables (manually add to `.env`):
 
-- `OPENAI_ENABLE_REASONING=false` — 关闭 GPT reasoning
-- `GATEWAY_CAPABILITY_TTL_MS=3600000` — 网关能力缓存 TTL；用于记住某网关是否优先走 Chat Completions
-- `STRIP_UNSIGNED_THINKING=false` — 保留无 signature 的 Claude thinking 块（默认剔除，建议保持默认）
-- `ALLOW_UNAUTH_CONFIG_POST=true` — 允许非 localhost 无鉴权修改运行时配置（**不推荐**）
-- `VOYAGE_API_KEY=` — Embeddings 走 Voyage 时需要
-- `PROXY_SESSION_SECRET=` — 可选；用于上游请求签名（见 [SECURITY.md](docs/SECURITY.md)）
+- `OPENAI_ENABLE_REASONING=false` — Disable GPT reasoning
+- `GATEWAY_CAPABILITY_TTL_MS=3600000` — Gateway capability cache TTL; used to remember whether a gateway prefers Chat Completions
+- `STRIP_UNSIGNED_THINKING=false` — Preserve Claude thinking blocks without signature (stripped by default; recommended to keep default)
+- `ALLOW_UNAUTH_CONFIG_POST=true` — Allow unauthenticated config changes from non-localhost (**not recommended**)
+- `VOYAGE_API_KEY=` — Required when routing Embeddings through Voyage
+- `PROXY_SESSION_SECRET=` — Optional; used for upstream request signing (see [SECURITY.md](docs/SECURITY.md))
 
-## 已知限制
+## Known Limitations
 
-- **代码补全 (Completions)** 仅走 Anthropic 通道，使用 BYOK #1 镜像配置；暂不支持 GPT 补全
-- **GPT** 无独立 Devin BYOK 入口，需在 BYOK 槽位中选择 GPT 模型
-- 网关需支持对应 API：Claude `/v1/messages`；GPT/Gemini 优先 `/v1/responses`，不支持时回退 `/v1/chat/completions`
-- 上游 API 域名在过渡期内仍可能使用 `*.windsurf.com` / `*.codeium.com`（见 [Devin Desktop FAQ](https://docs.devin.ai/desktop/devin-desktop-faq)）
+- **Code completions** only route through the Anthropic channel using BYOK #1 mirror configuration; GPT completions are not yet supported
+- **GPT** has no dedicated Devin BYOK entry — select a GPT model in a BYOK slot
+- Gateway must support the corresponding API: Claude `/v1/messages`; GPT/Gemini prefer `/v1/responses`, falling back to `/v1/chat/completions` when unsupported
+- Upstream API domains may still use `*.windsurf.com` / `*.codeium.com` during the transition period (see [Devin Desktop FAQ](https://docs.devin.ai/desktop/devin-desktop-faq))
 
-## 常见问题
+## FAQ
 
-**补丁失效**：Devin Desktop 更新后重新「安装补丁」并「重载窗口」。
+**Patches stopped working**: After a Devin Desktop update, re-run "Install Patches" and "Reload Window".
 
-**端口占用**：修改 Hybrid/Inference 端口后重新启动代理。
+**Port conflicts**: Change Hybrid/Inference ports, then restart the proxy.
 
-**启动失败**：检查 Node.js、API Key、侧栏日志。
+**Startup failure**: Check Node.js, API Key, and sidebar logs.
 
-**模型列表加载失败**：检查 Key、余额、网络；确认网关兼容。
+**Model list fails to load**: Check your key, balance, and network; confirm gateway compatibility.
 
-**思考无效果**：确认思考强度未选「关闭」；Claude 新模型需网关支持 adaptive thinking。
+**Thinking has no effect**: Confirm thinking effort is not set to "Off"; Claude new models require gateway support for adaptive thinking.
 
-**Bedrock 报 `signature: Field required`**：通常是历史消息里有无签名 thinking。默认代理会剔除无签名 thinking；仍失败时请新开对话或关闭 BYOK #2 思考强度。
+**Bedrock reports `signature: Field required`**: Usually caused by unsigned thinking blocks in conversation history. The proxy strips unsigned thinking by default; if it still fails, start a new conversation or disable BYOK #2 thinking effort.
 
-**GPT 报 `convert_request_failed` / `not implemented`**：通常是网关不支持 `/v1/responses`。代理会自动回退 `/v1/chat/completions`；若仍失败，请在高级路由中手动设置 OpenAI API Path。
+**GPT reports `convert_request_failed` / `not implemented`**: Usually the gateway doesn't support `/v1/responses`. The proxy will auto-fallback to `/v1/chat/completions`; if it still fails, manually set OpenAI API Path in Advanced Routing.
 
-**从旧版迁移**：插件 ID 已从 `windsurf-byok-bridge` / `devin-byok-bridge` 改为 `devin-byok-plus`；本地配置会自动迁移，补丁备份优先使用 `.devin-bak`，仍兼容 `.windsurf-bak`。
+**Migrating from old versions**: The extension ID has changed from `windsurf-byok-bridge` / `devin-byok-bridge` to `devin-byok-plus`; local configuration will auto-migrate, patch backups prefer `.devin-bak` but remain compatible with `.windsurf-bak`.
 
-## 开源与贡献
+## Open Source & Contributing
 
-- 完整法律说明见 **[DISCLAIMER.md](docs/DISCLAIMER.md)**（补丁、MITM、商标、责任限制等）
-- 贡献与「请勿提交的文件」见 **[CONTRIBUTING.md](docs/CONTRIBUTING.md)**
+- Full legal statement in **[DISCLAIMER.md](docs/DISCLAIMER.md)** (patches, MITM, trademarks, liability limitations, etc.)
+- Contributing guidelines and "files you should never commit" in **[CONTRIBUTING.md](docs/CONTRIBUTING.md)**
 
-### 克隆 / Fork 后请勿提交
+### Do Not Commit After Cloning / Forking
 
-| 类型 | 示例 |
-|------|------|
-| 本地配置 | `proxy-scripts/.env` |
-| MITM 证书 | `proxy-scripts/certs/` |
-| 打包产物 | `*.vsix` |
-| 调试捕获 | `**/captures/**`、`proxy-scripts/debug/` |
+| Type | Example |
+|------|---------|
+| Local configuration | `proxy-scripts/.env` |
+| MITM certificates | `proxy-scripts/certs/` |
+| Packaged artifacts | `*.vsix` |
+| Debug captures | `**/captures/**`, `proxy-scripts/debug/` |
 
-## 法律风险与免责声明
+## Legal Risks & Disclaimer
 
-> **请在安装或使用前完整阅读本节。** 完整版见 **[DISCLAIMER.md](docs/DISCLAIMER.md)**。本项目按「现状」提供，作者与贡献者不对任何直接或间接损失承担责任。
+> **Please read this section in full before installing or using.** Full version in **[DISCLAIMER.md](docs/DISCLAIMER.md)**. This project is provided "as is" — authors and contributors bear no responsibility for any direct or indirect damages.
 
-### 非官方项目
+### Unofficial Project
 
-- 本项目为**社区开源工具**，由 [`jornlin`](https://github.com/jornlin) 维护。
-- **与 Devin Desktop、Cognition、Codeium、Exafunction 及其关联方无任何隶属、授权或背书关系。**
-- 名称中的 “Devin””Windsurf” 等字样**仅用于说明兼容目标或历史名称**，不代表官方产品或扩展。
-- 安全问题请通过 [GitHub Security Advisories](https://github.com/jornlin/devin-byok-plus/security/advisories) 或 [Issues](https://github.com/jornlin/devin-byok-plus/issues) 报告，详见 [SECURITY.md](docs/SECURITY.md)。
+- This is a **community open-source tool**, maintained by [`jornlin`](https://github.com/jornlin).
+- **Not affiliated with, authorized by, or endorsed by Devin Desktop, Cognition, Codeium, Exafunction, or any of their affiliates.**
+- Names like "Devin" and "Windsurf" are used **solely to indicate compatibility targets or historical names**, and do not represent official products or extensions.
+- Report security issues via [GitHub Security Advisories](https://github.com/jornlin/devin-byok-plus/security/advisories) or [Issues](https://github.com/jornlin/devin-byok-plus/issues). See [SECURITY.md](docs/SECURITY.md) for details.
 
-### 服务条款与合规
+### Terms of Service & Compliance
 
-- 使用本工具可能涉及对 Devin Desktop 客户端的修改与 API 流量重定向，**可能违反 Devin / Codeium 用户协议或服务条款**。
-- 你应自行确认：所在地区法律、雇主政策、以及 Devin 与上游模型提供商（Anthropic、OpenAI、Google 等）的使用政策是否允许此类用法。
-- **禁止**将本工具用于绕过付费订阅、滥用配额、批量爬取或任何违法用途。
-- 你对通过本工具发起的全部 API 请求、费用与内容负责。
+- Using this tool may involve modifying the Devin Desktop client and redirecting API traffic, which **may violate Devin / Codeium user agreements or terms of service**.
+- You should independently verify: whether your local laws, employer policies, and the usage policies of Devin and upstream model providers (Anthropic, OpenAI, Google, etc.) permit such usage.
+- **Prohibited**: Using this tool to bypass paid subscriptions, abuse quotas, bulk scrape, or engage in any illegal activity.
+- You are responsible for all API requests, costs, and content initiated through this tool.
 
-### 补丁机制风险
+### Patch Mechanism Risks
 
-- 「安装补丁」会**直接修改** Devin Desktop 内置 `extension.js`（并可能更新 `product.json` 校验和）。
-- IDE 升级后补丁可能失效或产生冲突；错误操作可能导致 AI 功能异常。
-- 安装前请备份原文件（扩展会自动创建 `.devin-bak`，仍兼容 `.windsurf-bak`）。
-- 还原补丁后通常需重载或重启 Devin Desktop。
+- "Install Patches" will **directly modify** Devin Desktop's built-in `extension.js` (and may update `product.json` checksums).
+- Patches may break or conflict after IDE upgrades; improper operation may cause AI functionality issues.
+- Back up original files before installation (the extension automatically creates `.devin-bak`, with `.windsurf-bak` fallback compatibility).
+- After reverting patches, you typically need to reload or restart Devin Desktop.
 
-### 本地代理与 MITM
+### Local Proxy & MITM
 
-- 本工具在本地启动 HTTP 服务（默认 `:3006` / `:3001`），将 Devin Desktop 的 AI 请求转发至你配置的 API 网关。
-- 可选 **MITM 模式**会拦截发往 Codeium / Windsurf 云端域名的 HTTPS 连接；仅在**你拥有且可控的环境**中使用。
-- MITM 相关证书**不得**提交到 Git 或公开分享；`.gitignore` 已排除 `proxy-scripts/certs/`。
-- 在不可信网络或共享机器上启用 MITM 可能导致中间人攻击风险。
+- This tool starts local HTTP services (default `:3006` / `:3001`), forwarding Devin Desktop's AI requests to your configured API gateway.
+- Optional **MITM mode** intercepts HTTPS connections to Codeium / Windsurf cloud domains; use only in **environments you own and control**.
+- MITM certificates **must not** be committed to Git or shared publicly; `.gitignore` already excludes `proxy-scripts/certs/`.
+- Enabling MITM on untrusted networks or shared machines may expose you to man-in-the-middle attack risks.
 
-### 数据与隐私
+### Data & Privacy
 
-- API Key 与 `.env` 配置**仅保存在本机**，由你自行保管。
-- **切勿**将 `.env`、API Key、MITM 私钥或诊断报告中的敏感信息提交到 GitHub 或粘贴到公开 Issue。
-- 诊断报告功能会脱敏部分字段，但仍可能包含路径、端口、进程信息；分享前请复核。
-- `PROXY_DEVICE_ID` 为本地生成的设备标识，用于子进程关联，**不会**由本仓库代码主动上传至外部服务器。
-- 本地代理默认监听 `127.0.0.1`；**请勿**将 Hybrid/Inference 端口暴露到公网或不可信网络（见 [SECURITY.md](docs/SECURITY.md)）。
+- API Keys and `.env` configuration are **stored locally only**, managed by you.
+- **Never** commit `.env`, API Keys, MITM private keys, or sensitive information from diagnostic reports to GitHub or paste them in public Issues.
+- The diagnostic report feature sanitizes some fields but may still contain paths, ports, and process information; review before sharing.
+- `PROXY_DEVICE_ID` is a locally generated device identifier for child process association and is **not** uploaded to external servers by this repository's code.
+- The local proxy defaults to listening on `127.0.0.1`; **do not** expose Hybrid/Inference ports to the public internet or untrusted networks (see [SECURITY.md](docs/SECURITY.md)).
 
-### 开源许可
+### Open Source License
 
-- 本项目代码以 [MIT License](LICENSE.txt) 发布。
-- Devin、Windsurf、Codeium、Cognition 及相关商标归各自权利人所有；本仓库不授予任何第三方商标使用权。
+- This project's code is released under the [MIT License](LICENSE.txt).
+- Devin, Windsurf, Codeium, Cognition, and related trademarks belong to their respective owners; this repository does not grant any third-party trademark usage rights.
 
-### 责任限制
+### Limitation of Liability
 
-**在法律允许的最大范围内**，作者与贡献者对因使用或无法使用本软件导致的任何损害（包括但不限于数据丢失、服务中断、API 超额计费、IDE 损坏、违反第三方条款导致的账号限制）**不承担任何责任**。使用本软件即表示你已理解并接受上述风险。
+**To the maximum extent permitted by law**, authors and contributors shall not be liable for any damages arising from the use or inability to use this software (including but not limited to data loss, service interruption, API overage charges, IDE corruption, or account restrictions resulting from violation of third-party terms). By using this software, you acknowledge and accept the above risks.
 
-更多条款（设计定位、商标与 IP）见 **[DISCLAIMER.md](docs/DISCLAIMER.md)**。
+For additional terms (design philosophy, trademarks & IP), see **[DISCLAIMER.md](docs/DISCLAIMER.md)**.
 
-## 📦 开发者打包指南
+## 📦 Developer Packaging Guide
 
-### 快速打包
+### Quick Package
 
 ```bash
-# 使用 npm 脚本
+# Using npm scripts
 npm run package
 
-# 或使用 Shell 脚本
+# Or using the shell script
 ./package.sh
 ```
 
-### 打包输出
+### Package Output
 
-成功后会生成 `devin-byok-plus-{version}.vsix` 文件。
+On success, a `devin-byok-plus-{version}.vsix` file will be generated.
 
-### 安装方法
+### Installation Methods
 
-1. **通过 VS Code GUI**：扩展面板 → 右上角 `...` → 从 VSIX 安装
-2. **通过命令行**：`code --install-extension devin-byok-plus-2.1.1.vsix`
-3. **拖拽安装**：直接拖拽 `.vsix` 到 VS Code 窗口
+1. **Via VS Code GUI**: Extensions panel → `...` in top right → Install from VSIX
+2. **Via command line**: `code --install-extension devin-byok-plus-2.1.1.vsix`
+3. **Drag and drop**: Drag the `.vsix` file directly into the VS Code window
 
-详细打包说明请查看 [PACKAGING.md](./docs/PACKAGING.md)。
+For detailed packaging instructions, see [PACKAGING.md](./docs/PACKAGING.md).
 
-## 👨‍💻 开发者指南
+## 👨‍💻 Developer Guide
 
-### 项目结构
+### Project Structure
 
-本项目采用标准的 VS Code 插件目录结构，代码按功能模块化组织：
+This project follows standard VS Code extension directory structure with code organized by functional modules.
 
-完整目录结构见上文 [目录结构](#目录结构) 章节。
+For the complete directory structure, see the [Directory Structure](#directory-structure) section above.
 
-### 环境准备
+### Environment Setup
 
 ```bash
-# 克隆仓库
+# Clone the repository
 git clone https://github.com/jornlin/devin-byok-plus.git
 cd devin-byok-plus
 
-# 安装依赖（推荐使用 pnpm）
+# Install dependencies (pnpm recommended)
 pnpm install
 ```
 
-### 开发命令
+### Development Commands
 
 ```bash
-# 构建项目（开发模式，带 sourcemap）
+# Build project (development mode, with sourcemap)
 pnpm run build
 
-# 构建项目（生产模式，压缩）
+# Build project (production mode, minified)
 NODE_ENV=production pnpm run build
 
-# 代码检查
+# Lint code
 pnpm run lint
 
-# 代码格式化
+# Format code
 pnpm run format
 
-# 运行测试
+# Run tests
 pnpm test
 
-# 打包插件
+# Package extension
 pnpm run package
 ```
 
-### 构建流程
+### Build Process
 
-`pnpm run build`（即 `node scripts/build.js`）依次执行：
+`pnpm run build` (i.e., `node scripts/build.js`) executes the following steps in order:
 
-1. **编译 Tailwind CSS**：`src/views/styles/sidebar.css` → `resources/webviews/dist/sidebar.css`（压缩）
-2. **打包扩展**：esbuild 将 `src/extension.js` 打包为 `dist/extension.js`（CJS，`external: vscode`）
-3. **同步代理运行时**：将 `src/proxy/` 复制到 `proxy-scripts/src/`（VSIX 中代理实际运行的目录）
+1. **Compile Tailwind CSS**: `src/views/styles/sidebar.css` → `resources/webviews/dist/sidebar.css` (minified)
+2. **Bundle extension**: esbuild bundles `src/extension.js` into `dist/extension.js` (CJS, `external: vscode`)
+3. **Sync proxy runtime**: Copies `src/proxy/` to `proxy-scripts/src/` (the directory where the proxy actually runs in VSIX)
 
-> 注意：`package.json` 的 `main` 指向 `./src/extension.js`，VSIX 打包时保留 `src/**/*.js`（见 `.vscodeignore`），扩展在安装后直接从 `src/` 运行；`dist/extension.js` 为 esbuild 产物，便于调试与体积分析。
+> Note: `package.json`'s `main` points to `./src/extension.js`; VSIX packaging preserves `src/**/*.js` (see `.vscodeignore`), and the extension runs directly from `src/` after installation; `dist/extension.js` is the esbuild artifact, useful for debugging and bundle size analysis.
 
-`pnpm run package`（即 `node scripts/package.js`）会先执行上述构建，再调用 `vsce package`，最终将 `.vsix` 移动到 `build/` 目录。
+`pnpm run package` (i.e., `node scripts/package.js`) first runs the build above, then calls `vsce package`, and finally moves the `.vsix` to the `build/` directory.
 
-### 代码规范
+### Code Standards
 
-- 使用 ESLint 进行代码检查
-- 使用 Prettier 进行代码格式化
-- 提交前请确保代码通过 lint 检查
+- ESLint for code linting
+- Prettier for code formatting
+- Please ensure code passes lint checks before committing
 
-### 贡献指南
+### Contributing
 
-欢迎提交 PR 和 Issue！详细指南请查看 [docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md)。
+PRs and Issues are welcome! See [docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md) for detailed guidelines.
 
 ### CI/CD
 
-项目配置了 GitHub Actions 自动化流程：
+The project is configured with GitHub Actions automation:
 
-- **代码检查**：自动运行 ESLint
-- **构建测试**：验证构建是否成功
-- **单元测试**：运行测试用例
-- **自动打包**：main 分支推送时自动生成 VSIX
+- **Code linting**: Auto-runs ESLint
+- **Build testing**: Verifies successful builds
+- **Unit tests**: Runs test suites
+- **Auto-packaging**: Automatically generates VSIX on main branch pushes
 
-## 🔗 LinuxDo 社区
+## 🔗 LinuxDo Community
 
 <div align="center">
   <a href="https://linux.do" target="_blank">
     <img src="https://cdn3.ldstatic.com/original/4X/c/c/d/ccd8c210609d498cbeb3d5201d4c259348447562.png" alt="LinuxDo" height="60">
   </a>
   <p>
-    <a href="https://linux.do" target="_blank"><strong>LinuxDo 社区</strong></a><br>
+    <a href="https://linux.do" target="_blank"><strong>LinuxDo Community</strong></a><br>
   </p>
     <p>@jorn_lin</p>
-    <p>本人长期活跃于L站;</p>
-    <p>这里的人很好说话又好听;</p>
-    <p>欢迎都来加入L站大家庭。 </p>
+    <p>I'm actively involved in the LinuxDo community;</p>
+    <p>The people here are friendly and welcoming;</p>
+    <p>Everyone is welcome to join the LinuxDo family.</p>
 
 </div>
-
-

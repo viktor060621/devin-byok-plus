@@ -1,6 +1,6 @@
 /**
- * Proxy 路径管理
- * 处理代理根目录、配置目录和文件路径的查找与管理
+ * Proxy Path Management
+ * Handles finding and managing the proxy root directory, configuration directory, and file paths
  */
 
 'use strict';
@@ -11,33 +11,33 @@ const os = require('os');
 const vscode = require('vscode');
 
 /**
- * 查找 proxy-scripts 根目录
+ * Find the proxy-scripts root directory
  */
 function findProxyRoot(extensionPath) {
-  // 检查扩展同级目录（开发模式）
+  // Check extension sibling directory (development mode)
   const parentDir = path.dirname(extensionPath);
   if (fs.existsSync(path.join(parentDir, 'src', 'hybrid-server.js'))) {
     return parentDir;
   }
 
-  // 检查打包后的位置
+  // Check bundled location
   const bundledRoot = getBundledProxyRoot(extensionPath);
   if (bundledRoot) {
     return bundledRoot;
   }
 
-  // 检查工作区
+  // Check workspace
   const workspaceRoot = findWorkspaceProxyRoot();
   if (workspaceRoot) {
     return workspaceRoot;
   }
 
-  // 默认返回 proxy-scripts 目录
+  // Default to returning the proxy-scripts directory
   return path.join(extensionPath, 'proxy-scripts');
 }
 
 /**
- * 获取打包后的 proxy 根目录
+ * Get the bundled proxy root directory
  */
 function getBundledProxyRoot(extensionPath) {
   const proxyScriptsDir = path.join(extensionPath, 'proxy-scripts');
@@ -48,7 +48,7 @@ function getBundledProxyRoot(extensionPath) {
 }
 
 /**
- * 查找工作区中的 proxy-scripts
+ * Find proxy-scripts in the workspace
  */
 function findWorkspaceProxyRoot() {
   const workspaceFolders = vscode.workspace.workspaceFolders;
@@ -73,21 +73,21 @@ function findWorkspaceProxyRoot() {
 }
 
 /**
- * 是否使用持久化用户配置
+ * Whether to use persistent user configuration
  */
 function usesPersistentUserConfig() {
-  return true; // 默认使用持久化配置
+  return true; // Use persistent configuration by default
 }
 
 /**
- * 获取用户配置目录
+ * Get user configuration directory
  */
 function getUserConfigDir() {
   return path.join(os.homedir(), '.devin-byok-plus');
 }
 
 /**
- * 确保用户配置目录存在
+ * Ensure user configuration directory exists
  */
 function ensureUserConfigDir() {
   const dir = getUserConfigDir();
@@ -102,7 +102,7 @@ function ensureUserConfigDir() {
 }
 
 /**
- * 获取默认系统提示词文件路径
+ * Get default system prompt file path
  */
 function getDefaultSystemPromptFilePath() {
   const configDir = ensureUserConfigDir();
@@ -110,15 +110,15 @@ function getDefaultSystemPromptFilePath() {
 }
 
 /**
- * 查找旧版本 .env 配置文件
+ * Find legacy .env configuration file candidates
  */
 function findLegacyEnvCandidates(proxyRoot) {
   const candidates = [];
 
-  // 当前 proxy-scripts 目录
+  // Current proxy-scripts directory
   candidates.push(path.join(proxyRoot, '.env'));
 
-  // 用户配置目录（旧版本）
+  // User configuration directory (legacy versions)
   const oldConfigDirs = [
     path.join(os.homedir(), '.devin-byok-plus'),
     path.join(os.homedir(), '.windsurf-byok-plus'),
@@ -134,7 +134,7 @@ function findLegacyEnvCandidates(proxyRoot) {
 }
 
 /**
- * 查找旧版本系统提示词文件
+ * Find legacy system prompt file candidates
  */
 function findLegacySystemPromptCandidates() {
   const candidates = [];
@@ -155,7 +155,7 @@ function findLegacySystemPromptCandidates() {
 }
 
 /**
- * 获取 .env 文件路径
+ * Get .env file path
  */
 function getEnvFilePath(proxyRoot) {
   if (usesPersistentUserConfig()) {
@@ -166,7 +166,7 @@ function getEnvFilePath(proxyRoot) {
 }
 
 /**
- * 迁移旧版本配置
+ * Migrate legacy configuration if needed
  */
 function migrateUserConfigIfNeeded(proxyRoot) {
   if (!usesPersistentUserConfig()) {
@@ -175,16 +175,16 @@ function migrateUserConfigIfNeeded(proxyRoot) {
 
   const newEnvPath = getEnvFilePath(proxyRoot);
 
-  // 如果新配置已存在，不需要迁移
+  // If new configuration already exists, no migration needed
   if (fs.existsSync(newEnvPath)) {
     return;
   }
 
-  // 查找旧版本 .env
+  // Find legacy .env
   const legacyEnvFiles = findLegacyEnvCandidates(proxyRoot);
   if (legacyEnvFiles.length > 0) {
     try {
-      // 复制第一个找到的配置文件
+      // Copy the first configuration file found
       fs.copyFileSync(legacyEnvFiles[0], newEnvPath);
       console.log('[ProxyPaths] Migrated .env from:', legacyEnvFiles[0]);
     } catch (error) {
@@ -192,7 +192,7 @@ function migrateUserConfigIfNeeded(proxyRoot) {
     }
   }
 
-  // 迁移系统提示词
+  // Migrate system prompt
   const newPromptPath = getDefaultSystemPromptFilePath();
   if (!fs.existsSync(newPromptPath)) {
     const legacyPromptFiles = findLegacySystemPromptCandidates();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -8,13 +8,13 @@
 </head>
 <body>
 
-<!-- 使用教程 -->
+<!-- Tutorial -->
 {{tutorial}}
 
-<!-- 全局状态栏 -->
+<!-- Global Status Bar -->
 <div class="global-status-bar" id="globalStatusBar">
     <div class="flex items-center justify-between gap-2">
-        <!-- 左侧：状态信息（窄屏自动换行） -->
+        <!-- Left: Status Info (Auto-wrap on narrow screens) -->
         <div class="flex items-center flex-wrap gap-x-3 gap-y-1 min-w-0">
             <div class="status-indicator">
                 <span class="status-dot {{statusDotClass}}"></span>
@@ -23,32 +23,32 @@
             {{statusInfo}}
         </div>
 
-        <!-- 右侧：快速操作 -->
+        <!-- Right: Quick Actions -->
         <div class="flex items-center gap-2 flex-shrink-0">
             {{statusBarButton}}
         </div>
     </div>
 </div>
 
-<!-- 标签页导航 -->
+<!-- Tab Navigation -->
 <div class="tabs">
     <button type="button" class="tab-btn active" data-tab="tab-config">
-        ⚙️ 配置连接
+        ⚙️ Connection Config
         <span class="tab-badge hidden" id="configBadge">!</span>
     </button>
     <button type="button" class="tab-btn" data-tab="tab-system">
-        🔧 系统补丁
+        🔧 System Patches
         <span class="tab-badge hidden" id="systemBadge">!</span>
     </button>
     <button type="button" class="tab-btn" data-tab="tab-control">
-        🚀 控制状态
+        🚀 Control Status
         <span class="tab-badge hidden" id="controlBadge">●</span>
     </button>
 </div>
 
-<!-- 主面板 -->
+<!-- Main Panel -->
 <div id="mainPanel" class="">
-    <!-- 隐藏的配置字段 -->
+    <!-- Hidden Config Fields -->
     <input type="hidden" id="cfgApiMode" value="unified_custom">
     <input type="hidden" id="cfgSysPromptOverride" value="{{sysPromptOverride}}">
     <input type="hidden" id="cfgSysPromptPath" value="{{sysPromptPath}}">
@@ -63,17 +63,17 @@
         <div class="action-progress"><div class="action-progress-bar"></div></div>
     </div>
 
-    <!-- TAB 1: 配置连接 -->
+    <!-- TAB 1: Connection Config -->
     <div class="tab-content active" id="tab-config">
         {{configTab}}
     </div>
 
-    <!-- TAB 2: 系统补丁 -->
+    <!-- TAB 2: System Patches -->
     <div class="tab-content" id="tab-system">
         {{systemTab}}
     </div>
 
-    <!-- TAB 3: 控制状态 -->
+    <!-- TAB 3: Control Status -->
     <div class="tab-content" id="tab-control">
         {{controlTab}}
     </div>

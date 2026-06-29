@@ -1,14 +1,14 @@
 'use strict';
 
 /**
- * Sidebar 纯工具函数
+ * Sidebar pure utility functions
  *
- * 从 sidebarProvider.js 抽离的无状态辅助函数（不依赖 this / 实例状态）。
- * 实现与原 Provider 内方法逐字保持一致，保证行为不变。
+ * Stateless helper functions extracted from sidebarProvider.js (do not depend on this / instance state).
+ * Implementation is kept word-for-word consistent with the methods in the original Provider to ensure behavior remains unchanged.
  */
 
 /**
- * 脱敏密钥：保留首尾片段并标注长度
+ * Desensitize secret: keep the beginning and end fragments and mark the length
  */
 function redactSecret(value) {
   const s = String(value || '').trim();
@@ -22,14 +22,14 @@ function redactSecret(value) {
 }
 
 /**
- * Unix shell 单引号转义
+ * Unix shell single quote escaping
  */
 function shellQuote(arg) {
   return "'" + arg.replace(/'/g, "'\\''") + "'";
 }
 
 /**
- * 校验端口值（空值视为合法，交由默认值处理）
+ * Validate port value (empty value is considered valid, handled by default value)
  */
 function isValidPortValue(value) {
   if (!value) {
@@ -40,7 +40,7 @@ function isValidPortValue(value) {
 }
 
 /**
- * 校验完成超时（毫秒，2000~60000；空值视为合法）
+ * Validate completion timeout (milliseconds, 2000~60000; empty value is considered valid)
  */
 function isValidCompletionTimeoutValue(value) {
   if (!value) {
@@ -51,24 +51,24 @@ function isValidCompletionTimeoutValue(value) {
 }
 
 /**
- * 构造环境检查项
+ * Construct environment check item
  */
 function envCheckItem(id, name, status, detail, fixable) {
   return { id, name, status, detail, fixable };
 }
 
 /**
- * 诊断报告：JSON 代码块
+ * Diagnostic report: JSON code block
  */
 function jsonBlock(obj) {
   return '```json\n' + JSON.stringify(obj, null, 2) + '\n```';
 }
 
 /**
- * 诊断报告：文本代码块
+ * Diagnostic report: text code block
  */
 function textBlock(text) {
-  return '```text\n' + (text || '无') + '\n```';
+  return '```text\n' + (text || 'None') + '\n```';
 }
 
 module.exports = {

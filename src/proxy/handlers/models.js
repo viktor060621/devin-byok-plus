@@ -484,10 +484,10 @@ const ALLOW_UNAUTH_CONFIG_POST = process.env.ALLOW_UNAUTH_CONFIG_POST === "true"
 const CONFIG_POST_MAX_BYTES = 16384;
 
 /**
- * 授权配置修改请求
- * @param {Object} req - HTTP 请求对象
- * @param {Object} res - HTTP 响应对象
- * @returns {boolean} - 是否通过授权
+ * Authorize configuration modification request
+ * @param {Object} req - HTTP request object
+ * @param {Object} res - HTTP response object
+ * @returns {boolean} - Whether authorization passed
  */
 function authorizeConfigPost(req, res) {
   if (ADMIN_TOKEN) {
@@ -521,10 +521,10 @@ function authorizeConfigPost(req, res) {
 }
 
 /**
- * 应用配置 POST 请求体
- * @param {Object} req - HTTP 请求对象
- * @param {Object} res - HTTP 响应对象
- * @param {string|Buffer} body - 请求体内容
+ * Apply config POST request body
+ * @param {Object} req - HTTP request object
+ * @param {Object} res - HTTP response object
+ * @param {string|Buffer} body - Request body content
  */
 function applyConfigPostBody(req, res, body) {
   const bodyStr = typeof body === "string"
@@ -584,13 +584,13 @@ export async function handleConfigRequest(arg0, arg1, bufferedBody = null) {
       return;
     }
 
-    // ✅ 关键改进：接受预缓冲的请求体
+    // ✅ Key improvement: accept pre-buffered request body
     if (bufferedBody !== null && bufferedBody !== undefined) {
       applyConfigPostBody(arg0, arg1, bufferedBody);
       return;
     }
 
-    // Fallback: 流式读取请求体
+    // Fallback: Stream read request body
     let body = "";
     let oversized = false;
     arg0.setEncoding("utf8");

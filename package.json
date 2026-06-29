@@ -1,7 +1,7 @@
 {
   "name": "devin-byok-plus",
   "displayName": "Devin BYOK Plus",
-  "description": "Devin Desktop BYOK 增强版 — 多模型路由、双槽位、思考强度控制（兼容旧版 Windsurf）",
+  "description": "Devin Desktop BYOK Enhanced Edition — Multi-model routing, dual slots, thinking intensity control (compatible with legacy Windsurf)",
   "version": "2.1.1",
   "publisher": "jornlin",
   "license": "MIT",
@@ -78,7 +78,7 @@
         {
           "type": "webview",
           "id": "devin-byok-plus.sidebar",
-          "name": "控制面板",
+          "name": "Control Panel",
           "icon": "resources/icons/icon.svg"
         }
       ]
@@ -86,23 +86,23 @@
     "commands": [
       {
         "command": "devin-byok-plus.startProxy",
-        "title": "Devin BYOK Plus: 启动代理"
+        "title": "Devin BYOK Plus: Start Proxy"
       },
       {
         "command": "devin-byok-plus.stopProxy",
-        "title": "Devin BYOK Plus: 停止代理"
+        "title": "Devin BYOK Plus: Stop Proxy"
       },
       {
         "command": "devin-byok-plus.applyPatch",
-        "title": "Devin BYOK Plus: 安装补丁"
+        "title": "Devin BYOK Plus: Install Patch"
       },
       {
         "command": "devin-byok-plus.revertPatch",
-        "title": "Devin BYOK Plus: 还原补丁"
+        "title": "Devin BYOK Plus: Revert Patch"
       },
       {
         "command": "devin-byok-plus.reloadWorkbench",
-        "title": "Devin BYOK Plus: 重载窗口（补丁生效）"
+        "title": "Devin BYOK Plus: Reload Window (Apply Patch)"
       }
     ]
   }

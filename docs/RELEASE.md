@@ -1,115 +1,115 @@
-# 发布流程
+# Release Process
 
-本项目使用配置文件驱动的自动化发布流程。
+This project uses a config file-driven automated release process.
 
-## 快速发布
+## Quick Release
 
-1. **修改配置文件** `release.config.json`：
+1. **Edit config file** `release.config.json`:
 
 ```json
 {
   "version": "2.0.4",
   "changeType": "Fixed",
   "changes": [
-    "修复代理服务器启动失败的问题",
-    "优化错误处理逻辑"
+    "Fix proxy server startup failure",
+    "Optimize error handling logic"
   ],
   "autoPackage": true
 }
 ```
 
-2. **运行发布脚本**：
+2. **Run release script**:
 
 ```bash
 npm run release
 ```
 
-就这么简单！脚本会自动完成：
-- 更新 `package.json` 中的版本号
-- 在 `CHANGELOG.md` 中添加变更记录
-- 如果 `autoPackage: true`，自动执行打包
+That's it! The script will automatically complete:
+- Update version number in `package.json`
+- Add change entries to `CHANGELOG.md`
+- If `autoPackage: true`, automatically run packaging
 
-## 配置说明
+## Configuration Guide
 
-### `release.config.json` 字段
+### `release.config.json` Fields
 
-| 字段 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `version` | string | ✓ | 新版本号，格式为 `x.y.z` |
-| `changeType` | string | ✓ | 变更类型，见下表 |
-| `changes` | string[] | ✓ | 变更内容列表 |
-| `autoPackage` | boolean | ✗ | 是否自动打包（默认 false） |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `version` | string | ✓ | New version number, format `x.y.z` |
+| `changeType` | string | ✓ | Change type, see table below |
+| `changes` | string[] | ✓ | List of changes |
+| `autoPackage` | boolean | ✗ | Whether to auto-package (default false) |
 
-### 变更类型（changeType）
+### Change Type (changeType)
 
-| 值 | 说明 | 使用场景 |
-|----|------|----------|
-| `Added` | 新增功能 | 添加新特性、新功能 |
-| `Changed` | 变更 | 修改现有功能的行为 |
-| `Fixed` | 修复 | Bug 修复 |
-| `Deprecated` | 弃用 | 标记即将移除的功能 |
-| `Removed` | 移除 | 删除已弃用的功能 |
-| `Security` | 安全 | 安全相关的更新 |
+| Value | Description | Use Case |
+|-------|-------------|----------|
+| `Added` | New features | Adding new capabilities |
+| `Changed` | Changes | Modifying existing behavior |
+| `Fixed` | Fixes | Bug fixes |
+| `Deprecated` | Deprecation | Marking features for removal |
+| `Removed` | Removal | Removing deprecated features |
+| `Security` | Security | Security-related updates |
 
-## 完整发布流程
+## Full Release Process
 
-### 1. 准备发布
+### 1. Prepare Release
 
-修改 `release.config.json`：
+Edit `release.config.json`:
 
 ```json
 {
   "version": "2.1.0",
   "changeType": "Added",
   "changes": [
-    "支持自定义模型配置",
-    "添加请求重试机制",
-    "优化代理服务器性能"
+    "Support custom model configuration",
+    "Add request retry mechanism",
+    "Optimize proxy server performance"
   ],
   "autoPackage": true
 }
 ```
 
-### 2. 执行发布
+### 2. Execute Release
 
 ```bash
 npm run release
 ```
 
-输出示例：
+Example output:
 ```
-🚀 版本发布自动化脚本
+🚀 Version Release Automation Script
 
-✓ 已更新 package.json 版本号: 2.0.3 → 2.1.0
-✓ 已更新 CHANGELOG.md
+✓ Updated package.json version: 2.0.3 → 2.1.0
+✓ Updated CHANGELOG.md
 
-📋 发布摘要:
-  版本: 2.0.3 → 2.1.0
-  类型: Added
-  变更内容:
-    - 支持自定义模型配置
-    - 添加请求重试机制
-    - 优化代理服务器性能
+📋 Release summary:
+  Version: 2.0.3 → 2.1.0
+  Type: Added
+  Changes:
+    - Support custom model configuration
+    - Add request retry mechanism
+    - Optimize proxy server performance
 
-开始打包...
-[打包过程...]
+Starting packaging...
+[Packaging process...]
 
-✅ 版本发布完成！
+✅ Version release complete!
 
-下一步:
-  1. 测试安装: code --install-extension build/devin-byok-plus-2.1.0.vsix
-  2. 提交代码: git add . && git commit -m "chore: release v2.1.0"
-  3. 创建标签: git tag v2.1.0
-  4. 推送代码: git push && git push --tags
+Next steps:
+  1. Test install: code --install-extension build/devin-byok-plus-2.1.0.vsix
+  2. Commit code: git add . && git commit -m "chore: release v2.1.0"
+  3. Create tag: git tag v2.1.0
+  4. Push code: git push && git push --tags
 ```
 
-### 3. 测试安装
+### 3. Test Installation
 
 ```bash
 code --install-extension build/devin-byok-plus-2.1.0.vsix
 ```
 
-### 4. 提交和推送
+### 4. Commit and Push
 
 ```bash
 git add .
@@ -118,117 +118,117 @@ git tag v2.1.0
 git push && git push --tags
 ```
 
-## 版本号规范
+## Version Number Conventions
 
-遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范：
+Follows [Semantic Versioning](https://semver.org/) conventions:
 
-- **主版本号（Major）**：不兼容的 API 修改
-- **次版本号（Minor）**：向下兼容的功能性新增
-- **修订号（Patch）**：向下兼容的问题修正
+- **Major Version**: Incompatible API changes
+- **Minor Version**: Backward-compatible functionality additions
+- **Patch**: Backward-compatible bug fixes
 
-示例：
-- `2.0.0` → `3.0.0`：重大重构，不兼容旧版本
-- `2.0.0` → `2.1.0`：添加新功能，兼容旧版本
-- `2.0.0` → `2.0.1`：修复 Bug，兼容旧版本
+Examples:
+- `2.0.0` → `3.0.0`: Major refactoring, incompatible with old versions
+- `2.0.0` → `2.1.0`: New features added, compatible with old versions
+- `2.0.0` → `2.0.1`: Bug fixes, compatible with old versions
 
-## 示例场景
+## Example Scenarios
 
-### Bug 修复发布
+### Bug Fix Release
 
 ```json
 {
   "version": "2.0.4",
   "changeType": "Fixed",
   "changes": [
-    "修复代理服务器无法启动的问题",
-    "修复配置文件加载错误"
+    "Fix proxy server unable to start",
+    "Fix config file loading error"
   ],
   "autoPackage": true
 }
 ```
 
-### 新功能发布
+### New Feature Release
 
 ```json
 {
   "version": "2.1.0",
   "changeType": "Added",
   "changes": [
-    "添加自定义模型配置功能",
-    "支持请求拦截和修改",
-    "新增日志导出功能"
+    "Add custom model configuration",
+    "Support request interception and modification",
+    "Add log export feature"
   ],
   "autoPackage": true
 }
 ```
 
-### 重构发布
+### Refactoring Release
 
 ```json
 {
   "version": "2.2.0",
   "changeType": "Changed",
   "changes": [
-    "重构代理服务器架构",
-    "优化配置加载逻辑",
-    "改进错误处理机制"
+    "Refactor proxy server architecture",
+    "Optimize config loading logic",
+    "Improve error handling mechanism"
   ],
   "autoPackage": true
 }
 ```
 
-### 安全更新
+### Security Update
 
 ```json
 {
   "version": "2.0.5",
   "changeType": "Security",
   "changes": [
-    "修复 XSS 漏洞",
-    "更新依赖包以修复安全问题"
+    "Fix XSS vulnerability",
+    "Update dependencies to fix security issues"
   ],
   "autoPackage": true
 }
 ```
 
-## 常见问题
+## FAQ
 
-### Q: 如果不想自动打包怎么办？
+### Q: What if I don't want auto-packaging?
 
-A: 将 `autoPackage` 设为 `false` 或删除该字段：
+A: Set `autoPackage` to `false` or remove the field:
 
 ```json
 {
   "version": "2.0.4",
   "changeType": "Fixed",
-  "changes": ["修复问题"],
+  "changes": ["Fix issue"],
   "autoPackage": false
 }
 ```
 
-然后手动运行 `npm run package`。
+Then manually run `npm run package`.
 
-### Q: 如何添加多条变更记录？
+### Q: How to add multiple change entries?
 
-A: `changes` 字段是数组，可以添加多条：
+A: The `changes` field is an array, you can add multiple entries:
 
 ```json
 {
   "changes": [
-    "第一条变更",
-    "第二条变更",
-    "第三条变更"
+    "First change",
+    "Second change",
+    "Third change"
   ]
 }
 ```
 
-### Q: 配置文件格式错误怎么办？
+### Q: What if the config file format is wrong?
 
-A: 脚本会自动检测并提示错误，按照提示修复即可。常见错误：
-- 版本号格式不对（必须是 `x.y.z`）
-- `changeType` 拼写错误
-- `changes` 不是数组或为空
+A: The script will auto-detect and report errors, fix according to the tips. Common errors:
+- Version number format is wrong (must be `x.y.z`)
+- `changeType` spelling error
+- `changes` is not an array or is empty
 
-### Q: 能否跳过某些步骤？
+### Q: Can I skip certain steps?
 
-A: 目前脚本会自动完成版本号和 CHANGELOG 更新，打包步骤可通过 `autoPackage` 控制。如需更灵活的控制，可以手动执行各个步骤。
+A: Currently the script automatically completes version number and CHANGELOG updates. The packaging step can be controlled via `autoPackage`. For more flexibility, you can manually execute each step.

@@ -32,13 +32,13 @@ function activate(context) {
       const ok = await proxyManager.start('both', sidebar.getRuntimeConfigForCurrentMode());
       if (ok) {
         await sidebar.ensurePatchAppliedAfterProxyStart(true);
-        vscode.window.showInformationMessage('Devin BYOK Plus 已启动');
+        vscode.window.showInformationMessage('Devin BYOK Plus has started');
         sidebar.refresh();
       }
     }),
     vscode.commands.registerCommand('devin-byok-plus.stopProxy', () => {
       proxyManager.stop();
-      vscode.window.showInformationMessage('Devin BYOK Plus 已停止');
+      vscode.window.showInformationMessage('Devin BYOK Plus has stopped');
       sidebar.refresh();
     }),
     vscode.commands.registerCommand('devin-byok-plus.applyPatch', async () => {
@@ -48,21 +48,21 @@ function activate(context) {
         PatchManager.loopbackApiUrl(status.inferencePort)
       );
       if (result.applied > 0) {
-        vscode.window.showInformationMessage('已应用 ' + result.applied + ' 个补丁，需重启 Devin Desktop', '重启 Devin').then(choice => {
-          if (choice === '重启 Devin') reloadWorkbenchWindow();
+        vscode.window.showInformationMessage('Applied ' + result.applied + ' patches, Devin Desktop needs to be restarted', 'Restart Devin').then(choice => {
+          if (choice === 'Restart Devin') reloadWorkbenchWindow();
         });
       } else if (result.skipped > 0) {
-        vscode.window.showInformationMessage('所有补丁已是最新');
+        vscode.window.showInformationMessage('All patches are already up to date');
       } else {
-        vscode.window.showWarningMessage('未找到可应用的补丁，可能 Devin Desktop 版本不兼容');
+        vscode.window.showWarningMessage('No applicable patches found, Devin Desktop version might be incompatible');
       }
       sidebar.refresh();
     }),
     vscode.commands.registerCommand('devin-byok-plus.revertPatch', async () => {
       if (PatchManager.revert()) {
-        vscode.window.showInformationMessage('补丁已还原，需重启 Devin Desktop');
+        vscode.window.showInformationMessage('Patches reverted, Devin Desktop needs to be restarted');
       } else {
-        vscode.window.showWarningMessage('未找到备份文件');
+        vscode.window.showWarningMessage('Backup file not found');
       }
       sidebar.refresh();
     }),
@@ -76,7 +76,7 @@ function activate(context) {
       });
     }, 2000);
   }
-  console.log('[Devin BYOK Plus] 扩展已就绪');
+  console.log('[Devin BYOK Plus] Extension is ready');
 }
 
 function deactivate() {
