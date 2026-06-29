@@ -1,10 +1,10 @@
 'use strict';
 
 /**
- * 模型拉取与规范化
+ * Model fetching and normalization
  *
- * 从 sidebarProvider.js 抽离。除 fetchModelsFromGateway 需注入 proxyManager 外，
- * 其余均为纯函数。实现逐字保留，保证行为不变。
+ * Extracted from sidebarProvider.js. Except for fetchModelsFromGateway which requires proxyManager injection,
+ * the rest are pure functions. Implementation is preserved verbatim to ensure behavior remains unchanged.
  */
 
 const https = require('https');
@@ -12,7 +12,7 @@ const http = require('http');
 const { ensureGatewayUrl, stripProtoServer } = require('../utils/gatewayUrl');
 
 /**
- * 将上游模型响应规范化为 { providers: { anthropic, openai } } 结构
+ * Normalizes the upstream model response into a { providers: { anthropic, openai } } structure
  */
 function normalizeModelsResponse(resp) {
   if (resp?.data && Array.isArray(resp.data)) {
@@ -30,16 +30,16 @@ function normalizeModelsResponse(resp) {
   if (resp?.providers) {
     return resp;
   }
-  throw new Error('未知的模型列表格式');
+  throw new Error('Unknown model list format');
 }
 
 /**
- * 由 Base URL 推导 /models 列表地址
+ * Derives the /models list URL from the Base URL
  */
 function getModelListUrl(baseUrl) {
   const s = String(baseUrl || '').trim();
   if (!s) {
-    throw new Error('请先填写 Base URL');
+    throw new Error('Please fill in the Base URL first');
   }
   const u = new URL(ensureGatewayUrl(s));
   const p = u.pathname.replace(/\/+$/, '');
@@ -53,7 +53,7 @@ function getModelListUrl(baseUrl) {
 }
 
 /**
- * 规范化各 BYOK 槽位的 Base URL：拆出 host，并在路径非默认时推导 API 路径
+ * Normalizes the Base URL for each BYOK slot: extracts the host, and derives the API path when the path is non-default
  */
 function normalizeProviderBaseUrl(config) {
   const out = { ...config };
@@ -137,25 +137,25 @@ function modelIdMatches(ids, target) {
 function formatModelFetchError(err) {
   const msg = err instanceof Error ? err.message : String(err || '');
   if (/EPROTO|WRONG_VERSION_NUMBER|SSL routines/i.test(msg)) {
-    return '加载模型失败：Base URL 的 HTTP/HTTPS 协议不匹配。本地或非 443 端口网关请使用 http://，公网 API 请使用 https://。';
+    return 'Failed to load models: HTTP/HTTPS protocol mismatch for Base URL. Please use http:// for local or non-443 port gateways, and https:// for public APIs.';
   }
   if (/convert_request_failed|not implemented|new_api_error|responses api/i.test(msg)) {
-    return '加载模型失败：当前网关可能不支持 OpenAI Responses API；如使用 GPT 网关，请在高级路由中尝试 /v1/chat/completions。';
+    return 'Failed to load models: The current gateway may not support the OpenAI Responses API; if using a GPT gateway, try /v1/chat/completions in advanced routing.';
   }
   if (/signature.*field required|field required.*signature|ValidationException/i.test(msg)) {
-    return '加载模型失败：上游 Bedrock/Anthropic thinking 历史缺少 signature；请新开对话或关闭思考强度后重试。';
+    return 'Failed to load models: Upstream Bedrock/Anthropic thinking history is missing signature; please start a new conversation or turn off thinking intensity and try again.';
   }
-  if (/HTTP\s*403/i.test(msg) || /not assigned to any group|permission_error|分组|权限/i.test(msg)) {
-    return '加载模型失败：API Key 没有模型权限或服务拒绝访问，请检查 Base URL 和 API Key。';
+  if (/HTTP\s*403/i.test(msg) || /not assigned to any group|permission_error|group|permission/i.test(msg)) {
+    return 'Failed to load models: API Key does not have model permissions or service denied access, please check Base URL and API Key.';
   }
-  if (/HTTP\s*401/i.test(msg) || /invalid.*key|unauthorized|鉴权/i.test(msg)) {
-    return '加载模型失败：API Key 无效或已过期，请检查 Base URL 和 API Key。';
+  if (/HTTP\s*401/i.test(msg) || /invalid.*key|unauthorized|authentication/i.test(msg)) {
+    return 'Failed to load models: API Key is invalid or expired, please check Base URL and API Key.';
   }
-  return msg || '加载模型失败，请检查 API Key、Base URL 和网络连接';
+  return msg || 'Failed to load models, please check API Key, Base URL, and network connection';
 }
 
 /**
- * 发起 GET 请求拉取模型列表，并规范化结果
+ * Initiates a GET request to fetch the model list and normalizes the result
  */
 function httpGetModels(url, apiKey, timeout = 5000) {
   return new Promise((resolve, reject) => {
@@ -188,7 +188,7 @@ function httpGetModels(url, apiKey, timeout = 5000) {
           try {
             resolve(normalizeModelsResponse(JSON.parse(body)));
           } catch (e) {
-            reject(new Error('JSON 解析失败: ' + e.message));
+            reject(new Error('JSON parsing failed: ' + e.message));
           }
         });
       }
@@ -196,17 +196,17 @@ function httpGetModels(url, apiKey, timeout = 5000) {
     req.on('error', (e) => reject(e));
     req.on('timeout', () => {
       req.destroy();
-      reject(new Error('请求超时'));
+      reject(new Error('Request timeout'));
     });
     req.end();
   });
 }
 
 /**
- * 拉取模型：优先用 Base URL + API Key；否则回退到运行中的本地代理。
+ * Fetch models: prioritize using Base URL + API Key; otherwise fall back to the running local proxy.
  * @param {string} apiKey
  * @param {string} baseUrl
- * @param {object} proxyManager - 注入依赖（getStatus()）
+ * @param {object} proxyManager - injected dependency (getStatus())
  */
 async function fetchModelsFromGateway(apiKey, baseUrl, proxyManager) {
   const base = String(baseUrl || '').trim();
@@ -234,7 +234,7 @@ async function fetchModelsFromGateway(apiKey, baseUrl, proxyManager) {
       );
     } catch {}
   }
-  throw new Error('请先填写 Base URL 和 API Key，或启动代理后加载模型');
+  throw new Error('Please fill in the Base URL and API Key first, or start the proxy before loading models');
 }
 
 module.exports = {

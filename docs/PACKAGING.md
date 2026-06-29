@@ -1,184 +1,184 @@
-# VS Code 插件打包指南
+# VS Code Extension Packaging Guide
 
-本指南说明如何将 Devin BYOK Plus 打包成 VS Code 插件安装包（.vsix 文件）。
+This guide explains how to package Devin BYOK Plus into a VS Code extension installer (.vsix file).
 
-## 快速开始
+## Quick Start
 
-### 方法 1：使用 npm 脚本（推荐）
+### Method 1: Using npm script (recommended)
 
 ```bash
 npm run package
 ```
 
-### 方法 2：使用 Shell 脚本
+### Method 2: Using Shell script
 
 ```bash
 ./package.sh
 ```
 
-### 方法 3：手动打包
+### Method 3: Manual packaging
 
 ```bash
 npx @vscode/vsce package --no-dependencies
 ```
 
-## 打包前检查清单
+## Pre-Packaging Checklist
 
-打包前请确保以下内容已正确配置：
+Please ensure the following are correctly configured before packaging:
 
-### 1. package.json 必填字段
+### 1. Required package.json Fields
 
-- ✅ `name`: 插件唯一标识符（小写，无空格）
-- ✅ `displayName`: 显示名称
-- ✅ `description`: 插件描述
-- ✅ `version`: 版本号（遵循语义化版本）
-- ✅ `publisher`: 发布者 ID
-- ✅ `engines.vscode`: 最低 VS Code 版本要求
-- ✅ `license`: 许可证类型
-- ✅ `repository`: 代码仓库地址
-- ✅ `icon`: 插件图标路径
+- ✅ `name`: Unique extension identifier (lowercase, no spaces)
+- ✅ `displayName`: Display name
+- ✅ `description`: Extension description
+- ✅ `version`: Version number (follows semantic versioning)
+- ✅ `publisher`: Publisher ID
+- ✅ `engines.vscode`: Minimum VS Code version requirement
+- ✅ `license`: License type
+- ✅ `repository`: Repository URL
+- ✅ `icon`: Extension icon path
 
-### 2. 必需文件
+### 2. Required Files
 
-- ✅ `package.json` - 插件清单（`main` 指向 `./src/extension.js`）
-- ✅ `src/extension.js` - 插件入口文件
-- ✅ `README.md` - 使用说明
-- ✅ `LICENSE.txt` - 许可证文件
-- ✅ `CHANGELOG.md` - 更新日志
-- ✅ `resources/icons/icon.png` - 插件图标
+- ✅ `package.json` - Extension manifest (`main` points to `./src/extension.js`)
+- ✅ `src/extension.js` - Extension entry point
+- ✅ `README.md` - Usage instructions
+- ✅ `LICENSE.txt` - License file
+- ✅ `CHANGELOG.md` - Changelog
+- ✅ `resources/icons/icon.png` - Extension icon
 
-### 3. .vscodeignore 配置
+### 3. .vscodeignore Configuration
 
-确保排除不必要的文件以减小包体积：
-- 开发工具配置（.vscode, .idea, .git）
-- 测试文件和脚本
-- node_modules（使用 `--no-dependencies` 标志）
-- 临时文件和日志
+Ensure unnecessary files are excluded to reduce package size:
+- Dev tool configs (.vscode, .idea, .git)
+- Test files and scripts
+- node_modules (use `--no-dependencies` flag)
+- Temporary files and logs
 
-## 版本管理
+## Version Management
 
-### 更新版本号
+### Update Version Number
 
-编辑 `package.json` 中的 `version` 字段：
+Edit the `version` field in `package.json`:
 
 ```json
 {
-  "version": "2.1.1"  // 主版本.次版本.修订号
+  "version": "2.1.1"  // major.minor.patch
 }
 ```
 
-**语义化版本规则：**
-- **主版本**（Major）：不兼容的 API 变更
-- **次版本**（Minor）：向后兼容的功能新增
-- **修订号**（Patch）：向后兼容的问题修复
+**Semantic Versioning Rules:**
+- **Major**: Incompatible API changes
+- **Minor**: Backward-compatible feature additions
+- **Patch**: Backward-compatible bug fixes
 
-### 更新 CHANGELOG.md
+### Update CHANGELOG.md
 
-每次发布前，在 `CHANGELOG.md` 中记录变更：
+Before each release, record changes in `CHANGELOG.md`:
 
 ```markdown
 ## [2.1.2] - 2026-06-20
 
-### 新增
-- 新功能描述
+### Added
+- New feature description
 
-### 修复
-- Bug 修复描述
+### Fixed
+- Bug fix description
 ```
 
-## 打包输出
+## Package Output
 
-成功打包后会在 `build/` 目录生成：
+After successful packaging, the following will be generated in the `build/` directory:
 
 ```
 build/devin-byok-plus-2.1.1.vsix
 ```
 
-文件命名格式：`{name}-{version}.vsix`
+File naming format: `{name}-{version}.vsix`
 
-## 安装打包好的插件
+## Installing the Packaged Extension
 
-### 方法 1：通过 VS Code GUI 安装
+### Method 1: Install via VS Code GUI
 
-1. 打开 VS Code
-2. 打开扩展面板（`Ctrl+Shift+X` 或 `Cmd+Shift+X`）
-3. 点击右上角 `...` 菜单
-4. 选择 **从 VSIX 安装...**
-5. 选择生成的 `.vsix` 文件
+1. Open VS Code
+2. Open Extensions panel (`Ctrl+Shift+X` or `Cmd+Shift+X`)
+3. Click the `...` menu in the top right
+4. Select **Install from VSIX...**
+5. Select the generated `.vsix` file
 
-### 方法 2：通过命令行安装
+### Method 2: Install via Command Line
 
 ```bash
 code --install-extension build/devin-byok-plus-2.1.1.vsix
 ```
 
-### 方法 3：手动安装
+### Method 3: Manual Installation
 
-将 `build/` 目录中的 `.vsix` 文件拖拽到 VS Code 窗口中。
+Drag the `.vsix` file from the `build/` directory into the VS Code window.
 
-## 发布到市场（可选）
+## Publishing to Marketplace (Optional)
 
-### 前置要求
+### Prerequisites
 
-1. 注册 [Visual Studio Marketplace](https://marketplace.visualstudio.com/) 账号
-2. 创建发布者账号（Publisher）
-3. 生成个人访问令牌（PAT）
+1. Register a [Visual Studio Marketplace](https://marketplace.visualstudio.com/) account
+2. Create a Publisher account
+3. Generate a Personal Access Token (PAT)
 
-### 发布命令
+### Publish Commands
 
 ```bash
-# 首次发布前登录
+# Log in before first publish
 npx vsce login <publisher-name>
 
-# 发布到市场
+# Publish to marketplace
 npm run vsce:publish
 
-# 或手动指定版本号
+# Or manually specify version number
 npx vsce publish patch  # 2.1.1 -> 2.1.2
 npx vsce publish minor  # 2.1.1 -> 2.2.0
 npx vsce publish major  # 2.1.1 -> 3.0.0
 ```
 
-## 常见问题
+## FAQ
 
-### Q: 打包时报错 "Missing publisher name"
+### Q: Error "Missing publisher name" during packaging
 
-**A**: 确保 `package.json` 中有 `publisher` 字段。
+**A**: Ensure `package.json` has a `publisher` field.
 
-### Q: 打包体积过大
+### Q: Package size too large
 
-**A**: 检查 `.vscodeignore` 是否正确配置，确保排除了：
+**A**: Check if `.vscodeignore` is correctly configured, ensure the following are excluded:
 - `node_modules/**`
 - `test/**`
 - `.git/**`
-- 其他开发文件
+- Other development files
 
-### Q: 安装后插件无法激活
+### Q: Extension cannot activate after installation
 
-**A**: 检查：
-- `engines.vscode` 版本是否与目标 VS Code 兼容
-- `activationEvents` 是否正确配置
-- `main` 字段是否指向正确的入口文件
+**A**: Check:
+- Whether `engines.vscode` version is compatible with the target VS Code
+- Whether `activationEvents` is correctly configured
+- Whether `main` field points to the correct entry file
 
-## 自动化脚本说明
+## Automation Script Details
 
 ### `scripts/package.js`
 
-Node.js 打包脚本，执行以下步骤：
-1. 检查必要文件是否存在
-2. 读取版本信息
-3. 清理旧的 `.vsix` 文件
-4. 执行 `vsce package` 命令
-5. 验证打包结果
-6. 显示安装说明
+Node.js packaging script that performs the following steps:
+1. Check if required files exist
+2. Read version info
+3. Clean old `.vsix` files
+4. Run `vsce package` command
+5. Verify packaging results
+6. Show installation instructions
 
 ### `package.sh`
 
-Bash 封装脚本，调用 Node.js 打包脚本。
+Bash wrapper script that calls the Node.js packaging script.
 
-## 持续集成（CI/CD）
+## Continuous Integration (CI/CD)
 
-如需自动化打包，可在 GitHub Actions 中使用：
+For automated packaging, use in GitHub Actions:
 
 ```yaml
 - name: Package Extension
@@ -191,13 +191,13 @@ Bash 封装脚本，调用 Node.js 打包脚本。
     path: "*.vsix"
 ```
 
-## 相关资源
+## Related Resources
 
-- [VS Code 扩展开发文档](https://code.visualstudio.com/api)
-- [vsce 工具文档](https://github.com/microsoft/vscode-vsce)
-- [发布扩展指南](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
-- [语义化版本规范](https://semver.org/lang/zh-CN/)
+- [VS Code Extension Development Docs](https://code.visualstudio.com/api)
+- [vsce Tool Docs](https://github.com/microsoft/vscode-vsce)
+- [Extension Publishing Guide](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
+- [Semantic Versioning Spec](https://semver.org/)
 
-## 技术支持
+## Technical Support
 
-遇到问题请提交 [Issue](https://github.com/jornlin/devin-byok-plus/issues)。
+For issues, please submit an [Issue](https://github.com/jornlin/devin-byok-plus/issues).

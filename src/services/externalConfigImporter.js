@@ -140,7 +140,7 @@ function readClaudeUserConfig(homeDir = os.homedir()) {
   if (!settings) {
     return {
       ok: false,
-      error: '未找到 Claude 用户配置，请确认 ~/.claude/settings.json 存在（CC Switch 切换 Claude 后会写入）'
+      error: 'Claude user configuration not found, please confirm ~/.claude/settings.json exists (written after CC Switch switches to Claude)'
     };
   }
   const env = settings.env && typeof settings.env === 'object' ? settings.env : {};
@@ -150,14 +150,14 @@ function readClaudeUserConfig(homeDir = os.homedir()) {
   if (!apiKey && !host) {
     return {
       ok: false,
-      error: 'Claude 配置中未找到 API Key 或 Base URL',
+      error: 'API Key or Base URL not found in Claude configuration',
       filePath
     };
   }
   return {
     ok: true,
     source: 'claude',
-    label: 'Claude 用户配置',
+    label: 'Claude User Configuration',
     filePath,
     host,
     apiKey,
@@ -175,7 +175,7 @@ function readCodexUserConfig(homeDir = os.homedir()) {
   if (!auth && !configText) {
     return {
       ok: false,
-      error: '未找到 Codex/GPT 用户配置，请确认 ~/.codex/auth.json 或 config.toml 存在（CC Switch 切换 Codex 后会写入）'
+      error: 'Codex/GPT user configuration not found, please confirm ~/.codex/auth.json or config.toml exists (written after CC Switch switches to Codex)'
     };
   }
   const parsed = parseCodexConfigToml(configText);
@@ -186,21 +186,21 @@ function readCodexUserConfig(homeDir = os.homedir()) {
   if (!apiKey) {
     return {
       ok: false,
-      error: '当前 Codex 配置未找到 OPENAI_API_KEY（可能是 OAuth 官方登录）；请在 CC Switch 切换到带 API Key 的 GPT 供应商',
+      error: 'OPENAI_API_KEY not found in current Codex configuration (possibly official OAuth login); please switch to a GPT provider with an API Key in CC Switch',
       filePath: authPath
     };
   }
   if (!host) {
     return {
       ok: false,
-      error: 'Codex 配置中未找到 base_url；请确认 CC Switch 已启用 GPT/Codex 供应商',
+      error: 'base_url not found in Codex configuration; please confirm CC Switch has enabled a GPT/Codex provider',
       filePath: configPath
     };
   }
   return {
     ok: true,
     source: 'codex',
-    label: 'Codex/GPT 用户配置',
+    label: 'Codex/GPT User Configuration',
     filePath: configPath,
     host,
     apiKey,

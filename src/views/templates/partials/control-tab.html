@@ -1,103 +1,103 @@
-<!-- 控制状态 Tab -->
+<!-- Control Status Tab -->
 
-<!-- 流程可视化指示器 -->
+<!-- Flow Visualization Indicator -->
 <div class="flow-indicator">
-    <div class="flow-card-title">配置流程</div>
+    <div class="flow-card-title">Configuration Flow</div>
     <div class="flow-steps">
-        <!-- 步骤 1：配置 -->
+        <!-- Step 1: Configuration -->
         <div class="flow-step">
             <div class="flow-step-circle {{flowStep1Class}}">
                 {{flowStep1Icon}}
             </div>
             <div class="flow-step-label {{flowStep1LabelClass}}">
-                配置 API
+                Configure API
             </div>
         </div>
 
         <div class="flow-divider {{flowDivider1Class}}"></div>
 
-        <!-- 步骤 2：补丁 -->
+        <!-- Step 2: Patch -->
         <div class="flow-step">
             <div class="flow-step-circle {{flowStep2Class}}">
                 {{flowStep2Icon}}
             </div>
             <div class="flow-step-label {{flowStep2LabelClass}}">
-                安装补丁
+                Install Patch
             </div>
         </div>
 
         <div class="flow-divider {{flowDivider2Class}}"></div>
 
-        <!-- 步骤 3：启动 -->
+        <!-- Step 3: Start -->
         <div class="flow-step">
             <div class="flow-step-circle {{flowStep3Class}}">
                 {{flowStep3Icon}}
             </div>
             <div class="flow-step-label {{flowStep3LabelClass}}">
-                启动代理
+                Start Proxy
             </div>
         </div>
     </div>
 
-    <!-- 智能提示 -->
+    <!-- Smart Hint -->
     <div class="flow-hint">
         {{flowHintText}}
     </div>
 </div>
 
-<!-- 代理控制卡片 -->
+<!-- Proxy Control Card -->
 <div class="card" style="margin-bottom:12px">
-    <div class="card-head">代理控制</div>
-    <!-- 端口配置 -->
+    <div class="card-head">Proxy Control</div>
+    <!-- Port Configuration -->
     <div style="margin-bottom:10px">
         <div class="fg">
-            <label>Hybrid 端口</label>
+            <label>Hybrid Port</label>
             <input type="number" id="cfgHybridPort" value="{{hybridPort}}" placeholder="3006" min="1" max="65535">
         </div>
         <div class="fg" style="margin-bottom:0">
-            <label>Inference 端口</label>
+            <label>Inference Port</label>
             <input type="number" id="cfgInferencePort" value="{{inferencePort}}" placeholder="3001" min="1" max="65535">
         </div>
     </div>
 
-    <!-- 控制按钮 -->
+    <!-- Control Buttons -->
     <div class="btns" style="margin-bottom:10px" id="proxyControlButtons">
         {{proxyControlButtons}}
-        <button type="button" class="btn btn-s sm" data-ws-action="maintenanceTools">维护工具</button>
+        <button type="button" class="btn btn-s sm" data-ws-action="maintenanceTools">Maintenance Tools</button>
     </div>
 
-    <!-- 自动启动 + 新窗口 -->
+    <!-- Auto Start + New Window -->
     <div class="row between" style="padding:2px 0">
         <div class="row">
-            <span style="font-size:11px;color:{{inputFgColor}}">自动启动</span>
+            <span style="font-size:11px;color:{{inputFgColor}}">Auto Start</span>
             <label class="tog"><input type="checkbox" id="cfgAutoStartProxy" {{autoStartChecked}}><span></span></label>
         </div>
-        <button type="button" class="btn btn-s sm" data-ws-action="newWindow" style="font-size:10px;padding:3px 8px">新窗口</button>
+        <button type="button" class="btn btn-s sm" data-ws-action="newWindow" style="font-size:10px;padding:3px 8px">New Window</button>
     </div>
 </div>
 
-<!-- 运行状态统计卡 -->
+<!-- Running Status Statistics Card -->
 <div class="card" style="margin-bottom:0">
-    <div class="card-head" id="proxyStatusTitle">运行状态</div>
+    <div class="card-head" id="proxyStatusTitle">Running Status</div>
     <div class="stats">
-        <div class="st"><b id="statPort">{{statPort}}</b><small>端口</small></div>
-        <div class="st"><b id="statUptime">{{statUptime}}</b><small>时长</small></div>
-        <div class="st"><b id="statRequests">{{statRequests}}</b><small>请求</small></div>
+        <div class="st"><b id="statPort">{{statPort}}</b><small>Port</small></div>
+        <div class="st"><b id="statUptime">{{statUptime}}</b><small>Uptime</small></div>
+        <div class="st"><b id="statRequests">{{statRequests}}</b><small>Requests</small></div>
     </div>
 </div>
 
-<!-- 代理日志 -->
+<!-- Proxy Logs -->
 <div class="card" style="margin-top:12px;margin-bottom:0">
     <div class="card-head between">
-        <span>代理日志</span>
+        <span>Proxy Logs</span>
         <div class="row" style="gap:4px">
-            <button type="button" class="btn btn-s sm" data-ws-action="clearLogs" style="font-size:10px;padding:3px 6px">清空</button>
-            <button type="button" class="btn btn-s sm" data-ws-action="toggleLogPause" style="font-size:10px;padding:3px 6px" id="logPauseBtn">暂停</button>
-            <button type="button" class="btn btn-s sm" data-ws-action="copyLogs" style="font-size:10px;padding:3px 6px">复制</button>
+            <button type="button" class="btn btn-s sm" data-ws-action="clearLogs" style="font-size:10px;padding:3px 6px">Clear</button>
+            <button type="button" class="btn btn-s sm" data-ws-action="toggleLogPause" style="font-size:10px;padding:3px 6px" id="logPauseBtn">Pause</button>
+            <button type="button" class="btn btn-s sm" data-ws-action="copyLogs" style="font-size:10px;padding:3px 6px">Copy</button>
         </div>
     </div>
     <div id="logBody">
         <div class="log-box" id="logBox" style="max-height:300px">{{logContent}}</div>
-        <div id="copyToast" class="copy-toast hidden">已复制</div>
+        <div id="copyToast" class="copy-toast hidden">Copied</div>
     </div>
 </div>

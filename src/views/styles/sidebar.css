@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 /*
- * 插件侧栏样式 - Tailwind 化
- * 保持与原内联 CSS 完全一致的视觉效果
+ * Plugin Sidebar Styles - Tailwindized
+ * Maintains visual consistency with the original inline CSS
  */
 
 @layer base {
-  /* preflight 已关闭，这里补一个 border-box 复位：
-     否则 w-full 输入框 = 100% + padding + border 会撑出容器右侧 */
+  /* preflight is disabled, adding a border-box reset here:
+     otherwise w-full input = 100% + padding + border will overflow the container's right side */
   *,
   ::before,
   ::after {
@@ -18,12 +18,12 @@
 }
 
 @layer components {
-  /* ========== 全局基础 ========== */
+  /* ========== Global Base ========== */
   body {
     @apply font-sans bg-vsbg text-vsfg p-3 text-xs leading-tight min-h-screen overflow-x-hidden;
   }
 
-  /* 自定义滚动条 */
+  /* Custom Scrollbar */
   ::-webkit-scrollbar {
     @apply w-[5px] h-[5px];
   }
@@ -37,7 +37,7 @@
     @apply bg-white/20;
   }
 
-  /* ========== 卡片组件 ========== */
+  /* ========== Card Component ========== */
   .card {
     @apply bg-vswidget rounded-lg p-3 mb-3 border border-vsborder;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.02);
@@ -51,7 +51,7 @@
     @apply text-xs font-bold text-vsinputfg mb-2.5 flex items-center gap-1.5 min-h-[22px];
   }
 
-  /* ========== 统计卡 ========== */
+  /* ========== Stats Card ========== */
   .stats {
     @apply grid grid-cols-3 gap-1.5 mb-0;
   }
@@ -69,7 +69,7 @@
     @apply text-[9px] text-vsdesc mt-1 block uppercase tracking-wide;
   }
 
-  /* ========== 按钮组件 ========== */
+  /* ========== Button Component ========== */
   .btn {
     @apply min-h-[28px] px-3 py-1 border-none rounded-md cursor-pointer;
     @apply text-[11px] font-bold transition-all duration-200;
@@ -126,7 +126,7 @@
     @apply flex gap-1.5 flex-wrap items-center;
   }
 
-  /* ========== 表单组件 ========== */
+  /* ========== Form Components ========== */
   .fg {
     @apply mb-2;
   }
@@ -186,7 +186,7 @@
     @apply min-w-0 flex-1;
   }
 
-  /* ========== 徽章 ========== */
+  /* ========== Badge ========== */
   .badge {
     @apply inline-flex items-center px-2 py-0.5 rounded-full;
     @apply text-[9px] font-bold leading-tight tracking-wide border border-transparent;
@@ -206,7 +206,7 @@
     @apply text-vslink;
   }
 
-  /* ========== 开关 ========== */
+  /* ========== Switch ========== */
   .tog {
     @apply relative w-7 h-4 flex-shrink-0;
   }
@@ -229,7 +229,7 @@
     @apply translate-x-3 bg-white;
   }
 
-  /* ========== 日志面板 ========== */
+  /* ========== Log Panel ========== */
   .log-box {
     @apply bg-vsinput border border-vsborder rounded-md p-2;
     @apply max-h-40 overflow-y-auto font-mono text-[10px] leading-relaxed text-vsdesc;
@@ -251,7 +251,7 @@
     @apply text-center text-[10px] mt-1 text-emerald-400;
   }
 
-  /* ========== 操作反馈 ========== */
+  /* ========== Action Feedback ========== */
   .action-state {
     @apply mt-2 px-2.5 py-2 rounded-md bg-vsinput border border-vsborder;
   }
@@ -283,7 +283,7 @@
     100% { transform: translateX(320%); }
   }
 
-  /* ========== 标签页 ========== */
+  /* ========== Tabs ========== */
   .tabs {
     @apply flex bg-vsinput border border-vsborder rounded-lg p-[3px] mb-3 gap-1;
   }
@@ -332,7 +332,7 @@
     }
   }
 
-  /* ========== 其他组件 ========== */
+  /* ========== Other Components ========== */
   .row {
     @apply flex items-center gap-1.5;
   }
@@ -344,7 +344,7 @@
     @apply cursor-pointer select-none inline-flex items-center gap-1;
   }
 
-  /* 整行可点击的折叠头：用于教程、高级路由、提示词卡片 */
+  /* Full-row clickable collapsible header: used for tutorials, advanced routing, prompt cards */
   .collapsible-head {
     @apply flex items-center justify-between gap-2 cursor-pointer select-none w-full;
   }
@@ -588,7 +588,7 @@
     @apply border-l-[3px] border-l-blue-500;
   }
 
-  /* ========== BYOK 折叠卡片 ========== */
+  /* ========== BYOK Collapsible Card ========== */
   .byok-card {
     @apply bg-vswidget rounded-lg border border-vsborder overflow-hidden;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.02);
@@ -634,7 +634,7 @@
     @apply text-vslink font-mono text-[9px] leading-snug break-all;
   }
 
-  /* 内联代码：统一 <code> 外观，避免浏览器默认 serif 等宽字体 */
+  /* Inline code: unify <code> appearance to avoid browser default serif monospace font */
   code {
     @apply bg-vsinput border border-vsborder rounded px-1 py-px;
     @apply text-vslink font-mono text-[10px] break-words;
@@ -645,7 +645,7 @@
     border-color: var(--vscode-button-background, #0d9488);
   }
 
-  /* ========== 全局状态栏 ========== */
+  /* ========== Global Status Bar ========== */
   .global-status-bar {
     @apply sticky top-0 z-50 mb-3;
     @apply bg-vsinput backdrop-blur-sm;
@@ -680,8 +680,8 @@
     @apply text-vslink font-mono font-bold;
   }
 
-  /* ========== 流程指示器 ========== */
-  /* ========== 流程指示器（竖向 stepper 卡片） ========== */
+  /* ========== Flow Indicator ========== */
+  /* ========== Flow Indicator (Vertical stepper card) ========== */
   .flow-indicator {
     @apply mb-3 p-3 rounded-lg bg-vswidget border border-vsborder;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.02);
@@ -736,7 +736,7 @@
 
   .flow-divider {
     @apply h-0.5 flex-1 mx-1 rounded-full transition-colors;
-    margin-top: 13px; /* 对齐圆圈竖直中心：28/2 - 2/2 */
+    margin-top: 13px; /* Align with vertical center of circle: 28/2 - 2/2 */
   }
 
   .flow-divider.pending {
@@ -752,7 +752,7 @@
     @apply px-2.5 py-2 rounded-md bg-vsinput border border-vsborder;
   }
 
-  /* ========== BYOK 配置布局（侧栏始终单列） ========== */
+  /* ========== BYOK Configuration Layout (Sidebar is always single column) ========== */
   .byok-grid {
     @apply flex flex-col gap-2.5;
   }

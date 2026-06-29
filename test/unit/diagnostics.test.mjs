@@ -1,6 +1,6 @@
 /**
- * diagnostics.js 单元测试
- * 锁定从 sidebarProvider 抽离的诊断分类器与路由解析行为
+ * diagnostics.js unit tests
+ * Locks the diagnostic classifier and route resolution behavior extracted from sidebarProvider
  */
 
 import { test } from 'node:test';
@@ -14,109 +14,109 @@ const require = createRequire(import.meta.url);
 const d = require(join(__dirname, '../../src/services/diagnostics.js'));
 
 test('classifyProbeBody', async (t) => {
-  await t.test('空响应体', () => {
-    assert.strictEqual(d.classifyProbeBody(''), '无响应体');
+  await t.test('Empty response body', () => {
+    assert.strictEqual(d.classifyProbeBody(''), 'No response body');
   });
-  await t.test('解析 SSE data 行中的 error', () => {
+  await t.test('Parse error in SSE data line', () => {
     const out = d.classifyProbeBody('data: {"error":{"type":"auth_error","message":"bad key"}}');
-    assert.strictEqual(out, 'auth_error：bad key');
+    assert.strictEqual(out, 'auth_error: bad key');
   });
-  await t.test('非 JSON 回退为压缩文本', () => {
+  await t.test('Non-JSON falls back to compressed text', () => {
     assert.strictEqual(d.classifyProbeBody('plain   text'), 'plain text');
   });
 });
 
 test('classifyProbeHttpStatus', async (t) => {
-  await t.test('401 鉴权失败', () => {
-    assert.match(d.classifyProbeHttpStatus(401, ''), /HTTP 401 鉴权失败/);
+  await t.test('401 Authentication failed', () => {
+    assert.match(d.classifyProbeHttpStatus(401, ''), /HTTP 401 Authentication failed/);
   });
-  await t.test('429 限流', () => {
-    assert.match(d.classifyProbeHttpStatus(429, ''), /HTTP 429 额度\/限流/);
+  await t.test('429 Rate limited', () => {
+    assert.match(d.classifyProbeHttpStatus(429, ''), /HTTP 429 Quota\/Rate limited/);
   });
-  await t.test('500+ 上游错误', () => {
-    assert.match(d.classifyProbeHttpStatus(503, ''), /HTTP 503 上游服务错误/);
+  await t.test('500+ Upstream error', () => {
+    assert.match(d.classifyProbeHttpStatus(503, ''), /HTTP 503 Upstream service error/);
   });
 });
 
 test('classifyProbeSseError', async (t) => {
-  await t.test('非错误事件返回 undefined', () => {
+  await t.test('Non-error event returns undefined', () => {
     assert.strictEqual(d.classifyProbeSseError('data: {"text":"hi"}'), undefined);
   });
-  await t.test('鉴权类 SSE 错误', () => {
-    const out = d.classifyProbeSseError('event: error\ndata: {"error":{"message":"invalid api key"}}');
-    assert.match(out, /鉴权失败/);
+  await t.test('Authentication type SSE error', () => {
+    const out = d.classifyProbeSseError('event: error\\ndata: {"error":{"message":"invalid api key"}}');
+    assert.match(out, /Authentication failed/);
   });
 });
 
 test('classifyProbeNetworkError', async (t) => {
-  await t.test('DNS 失败', () => {
-    assert.match(d.classifyProbeNetworkError({ code: 'ENOTFOUND', message: 'x' }), /DNS 解析失败/);
+  await t.test('DNS failure', () => {
+    assert.match(d.classifyProbeNetworkError({ code: 'ENOTFOUND', message: 'x' }), /DNS resolution failed/);
   });
-  await t.test('连接被重置', () => {
-    assert.match(d.classifyProbeNetworkError({ code: 'ECONNRESET', message: 'x' }), /连接失败\/被重置/);
+  await t.test('Connection reset', () => {
+    assert.match(d.classifyProbeNetworkError({ code: 'ECONNRESET', message: 'x' }), /Connection failed\/reset/);
   });
-  await t.test('TLS 证书错误', () => {
-    assert.match(d.classifyProbeNetworkError({ message: 'self signed certificate' }), /TLS\/证书错误/);
+  await t.test('TLS certificate error', () => {
+    assert.match(d.classifyProbeNetworkError({ message: 'self signed certificate' }), /TLS\/Certificate error/);
   });
 });
 
-test('诊断模型路由', async (t) => {
-  await t.test('stripDiagnosticThinkingSuffix 去后缀', () => {
+test('Diagnostic model routing', async (t) => {
+  await t.test('stripDiagnosticThinkingSuffix removes suffix', () => {
     assert.strictEqual(d.stripDiagnosticThinkingSuffix('claude-opus-4-8-thinking'), 'claude-opus-4-8');
   });
-  await t.test('isDiagnosticOpenAIModel 识别 gpt 前缀', () => {
+  await t.test('isDiagnosticOpenAIModel identifies gpt prefix', () => {
     assert.strictEqual(d.isDiagnosticOpenAIModel('gpt-5.4'), true);
     assert.strictEqual(d.isDiagnosticOpenAIModel('claude-opus-4-8'), false);
   });
-  await t.test('resolveDiagnosticModelRoute __DEFAULT__ 走默认模型', () => {
+  await t.test('resolveDiagnosticModelRoute __DEFAULT__ uses default model', () => {
     const r = d.resolveDiagnosticModelRoute('MODEL_CLAUDE_OPUS_4', { DEFAULT_MODEL: 'claude-opus-4-8' });
     assert.strictEqual(r.resolved, 'claude-opus-4-8');
     assert.strictEqual(r.provider, 'Anthropic');
     assert.strictEqual(r.usesDefault, true);
   });
-  await t.test('resolveDiagnosticModelRoute 映射到具体模型并识别 OpenAI', () => {
+  await t.test('resolveDiagnosticModelRoute maps to specific model and identifies OpenAI', () => {
     const r = d.resolveDiagnosticModelRoute('MODEL_GPT_4O', { DEFAULT_MODEL: '' });
     assert.strictEqual(r.resolved, 'gpt-4o');
     assert.strictEqual(r.provider, 'OpenAI');
   });
-  await t.test('-priority 标记 fast tier', () => {
+  await t.test('-priority marks fast tier', () => {
     const r = d.resolveDiagnosticModelRoute('gpt-5-4-xhigh-priority', { DEFAULT_MODEL: '' });
     assert.strictEqual(r.serviceTier, 'fast');
   });
 });
-
+,
 test('checkModelRoutingDiagnostic', async (t) => {
-  await t.test('有默认模型时 status=ok', () => {
+  await t.test('status=ok when default model is set', () => {
     const item = d.checkModelRoutingDiagnostic({ DEFAULT_MODEL: 'claude-opus-4-8' });
     assert.strictEqual(item.id, 'model-routing');
     assert.strictEqual(item.status, 'ok');
     assert.match(item.detail, /DEFAULT_MODEL=claude-opus-4-8/);
   });
-  await t.test('无默认模型时 status=warning', () => {
+  await t.test('status=warning when no default model', () => {
     assert.strictEqual(d.checkModelRoutingDiagnostic({ DEFAULT_MODEL: '' }).status, 'warning');
   });
 });
 
 test('checkInlineFastTimeoutRisk', async (t) => {
-  await t.test('thinking 模型命中风险', () => {
+  await t.test('thinking model risk detection', () => {
     const item = d.checkInlineFastTimeoutRisk({ DEFAULT_MODEL: 'claude-opus-4-8-thinking' });
     assert.strictEqual(item.status, 'warning');
-    assert.match(item.detail, /thinking 会增加首包等待/);
+    assert.match(item.detail, /thinking increases first-packet wait/);
   });
-  await t.test('普通快速模型无明显风险', () => {
+  await t.test('regular fast model has no significant risk', () => {
     const item = d.checkInlineFastTimeoutRisk({ DEFAULT_MODEL: 'claude-haiku', COMPLETION_TIMEOUT_MS: '12000' });
     assert.strictEqual(item.status, 'ok');
   });
 });
 
 test('sanitizeDiagnosticText / sanitizeEnvConfig', async (t) => {
-  await t.test('脱敏 api_key 赋值', () => {
+  await t.test('sanitize api_key assignment', () => {
     assert.strictEqual(d.sanitizeDiagnosticText('api_key: sk-abcd1234efgh'), 'api_key: ***');
   });
-  await t.test('脱敏 sk- 前缀令牌（无敏感键名前缀时）', () => {
-    assert.strictEqual(d.sanitizeDiagnosticText('用了 sk-abcd1234efgh5678'), '用了 sk-abcd1234***');
+  await t.test('sanitize sk- prefix token (without sensitive key prefix)', () => {
+    assert.strictEqual(d.sanitizeDiagnosticText('used sk-abcd1234efgh5678'), 'used sk-abcd1234***');
   });
-  await t.test('按键名脱敏配置对象', () => {
+  await t.test('sanitize config object by key name', () => {
     const out = d.sanitizeEnvConfig({ ANTHROPIC_API_KEY: 'sk-1234567890ab', FOO: 'bar' });
     assert.match(out.ANTHROPIC_API_KEY, /\.\.\./);
     assert.strictEqual(out.FOO, 'bar');
@@ -124,7 +124,7 @@ test('sanitizeDiagnosticText / sanitizeEnvConfig', async (t) => {
 });
 
 test('readJsonObject', async (t) => {
-  await t.test('文件不存在返回 undefined', () => {
+  await t.test('returns undefined when file does not exist', () => {
     assert.strictEqual(d.readJsonObject('/nonexistent/x.json'), undefined);
   });
 });

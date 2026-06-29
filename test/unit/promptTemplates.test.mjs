@@ -1,6 +1,6 @@
 /**
- * promptTemplates.js 单元测试
- * 锁定从 sidebarProvider 抽离的提示词模板数据
+ * promptTemplates.js unit tests
+ * Lock the prompt template data extracted from sidebarProvider
  */
 
 import { test } from 'node:test';
@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 const pt = require(join(__dirname, '../../src/services/promptTemplates.js'));
 
 test('DEFAULT_SYSTEM_PROMPT', async (t) => {
-  await t.test('包含三行核心定义', () => {
+  await t.test('Contains three core definition lines', () => {
     assert.match(pt.DEFAULT_SYSTEM_PROMPT, /You are Devin Local/);
     assert.match(pt.DEFAULT_SYSTEM_PROMPT, /Prioritize correctness/);
     assert.strictEqual(pt.DEFAULT_SYSTEM_PROMPT.split('\n').length, 3);
@@ -22,25 +22,25 @@ test('DEFAULT_SYSTEM_PROMPT', async (t) => {
 });
 
 test('BUILT_IN_PROMPT_TEMPLATES', async (t) => {
-  await t.test('共 6 个模板', () => {
+  await t.test('Total of 6 templates', () => {
     assert.strictEqual(pt.BUILT_IN_PROMPT_TEMPLATES.length, 6);
   });
-  await t.test('默认模板内容等于 DEFAULT_SYSTEM_PROMPT', () => {
+  await t.test('Default template content equals DEFAULT_SYSTEM_PROMPT', () => {
     const def = pt.BUILT_IN_PROMPT_TEMPLATES.find((t) => t.id === 'default');
     assert.strictEqual(def.content, pt.DEFAULT_SYSTEM_PROMPT);
   });
-  await t.test('每个模板含 id/label/description/content', () => {
+  await t.test('Each template contains id/label/description/content', () => {
     for (const tpl of pt.BUILT_IN_PROMPT_TEMPLATES) {
-      assert.ok(tpl.id && tpl.label && tpl.description && tpl.content, `模板 ${tpl.id} 字段完整`);
+      assert.ok(tpl.id && tpl.label && tpl.description && tpl.content, `Template ${tpl.id} fields are complete`);
     }
   });
-  await t.test('id 唯一', () => {
+  await t.test('id is unique', () => {
     const ids = pt.BUILT_IN_PROMPT_TEMPLATES.map((t) => t.id);
     assert.strictEqual(ids.length, new Set(ids).size);
   });
-  await t.test('非默认模板均以默认提示词为前缀', () => {
+  await t.test('Non-default templates are all prefixed with the default prompt', () => {
     for (const tpl of pt.BUILT_IN_PROMPT_TEMPLATES.filter((t) => t.id !== 'default')) {
-      assert.ok(tpl.content.startsWith(pt.DEFAULT_SYSTEM_PROMPT), `模板 ${tpl.id} 应以默认提示词开头`);
+      assert.ok(tpl.content.startsWith(pt.DEFAULT_SYSTEM_PROMPT), `Template ${tpl.id} should start with the default prompt`);
     }
   });
 });

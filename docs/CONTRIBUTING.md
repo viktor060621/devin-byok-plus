@@ -1,71 +1,71 @@
-# 贡献指南
+# Contributing Guide
 
-感谢关注 **Devin BYOK Plus**（原名 Windsurf BYOK Bridge / Devin BYOK Bridge）。本项目 fork 自 [ycx932436/devin-byok-bridge](https://github.com/ycx932436/devin-byok-bridge)，在原有基础上进行功能扩展与持续维护。本文档说明如何安全地参与本仓库，**不涉及源码实现细节**。
+Thank you for your interest in **Devin BYOK Plus** (formerly Windsurf BYOK Bridge / Devin BYOK Bridge). This project is forked from [ycx932436/devin-byok-bridge](https://github.com/ycx932436/devin-byok-bridge), with feature extensions and ongoing maintenance built upon the original. This document explains how to safely participate in this repository **without covering source code implementation details**.
 
-## 开始前请阅读
+## Read Before You Start
 
-- [DISCLAIMER.md](DISCLAIMER.md) — 法律风险与免责声明
-- [SECURITY.md](SECURITY.md) — 安全策略与敏感文件清单
+- [DISCLAIMER.md](DISCLAIMER.md) — Legal risks and disclaimers
+- [SECURITY.md](SECURITY.md) — Security policy and sensitive file list
 
-## 设计定位
+## Design Philosophy
 
-本项目**仅面向本地单机使用**（默认 `127.0.0.1`），适配 **Devin Desktop**（2026 年 6 月起由 Windsurf 更名），并兼容未升级的旧版 Windsurf 安装路径。Issue 与 PR 请在此前提下描述问题。
+This project is **designed for local single-machine use only** (default `127.0.0.1`), built for **Devin Desktop** (renamed from Windsurf in June 2026), and compatible with legacy Windsurf installation paths for users who haven't upgraded. Please describe issues and PRs within this context.
 
-## 请勿提交的内容
+## Content That Should Never Be Committed
 
-以下内容**永远不应**进入 Git 历史：
+The following content should **never** enter Git history:
 
-| 路径 / 类型 | 说明 |
-|-------------|------|
-| `proxy-scripts/.env` | 含 API Key 与网关配置 |
-| `proxy-scripts/certs/` | MITM 证书与私钥 |
-| `*.vsix` | 打包产物可能内嵌本地配置 |
-| `**/captures/**` | 抓包或调试捕获 |
-| `proxy-scripts/debug/` | 本地调试输出 |
-| `_deob_test/` | 本地测试目录 |
+| Path / Type | Description |
+|-------------|-------------|
+| `proxy-scripts/.env` | Contains API Keys and gateway configuration |
+| `proxy-scripts/certs/` | MITM certificates and private keys |
+| `*.vsix` | Packaged artifacts may embed local configuration |
+| `**/captures/**` | Packet captures or debug captures |
+| `proxy-scripts/debug/` | Local debug output |
+| `_deob_test/` | Local test directory |
 
-仓库已用 `.gitignore` 排除上述路径；提交前请执行 `git status` 人工复核。
+The repository already excludes these paths via `.gitignore`; please run `git status` for manual review before committing.
 
-环境变量模板见 [proxy-scripts/.env.example](proxy-scripts/.env.example)。
+See environment variable template at [proxy-scripts/.env.example](proxy-scripts/.env.example).
 
-## 源码说明
+## Source Code Notes
 
-核心逻辑以可读 JavaScript 发布（MIT）。
+Core logic is published as readable JavaScript (MIT).
 
-- 安全报告请描述**影响与复现**；
-- 功能建议与文档修正同样欢迎。
+- For security reports, please describe **impact and reproduction steps**;
+- Feature suggestions and documentation corrections are equally welcome.
 
-## 如何贡献
+## How to Contribute
 
-### 文档
+### Documentation
 
-- 修正 README、DISCLAIMER、SECURITY 中的错误或遗漏
-- 补充 FAQ、安装说明、Devin Desktop 兼容性说明
+- Fix errors or omissions in README, DISCLAIMER, SECURITY
+- Add FAQ, installation instructions, Devin Desktop compatibility notes
 
-### Issue
+### Issues
 
-- Bug：说明 Devin Desktop / Windsurf 版本、操作系统、复现步骤与期望行为
-- 功能建议：说明使用场景与限制
-- **勿**在公开 Issue 粘贴 API Key、`.env`、MITM 私钥或完整诊断报告
+- Bugs: Include Devin Desktop / Windsurf version, operating system, reproduction steps, and expected behavior
+- Feature suggestions: Describe use case and constraints
+- **Do not** paste API Keys, `.env` files, MITM private keys, or full diagnostic reports in public Issues
 
-### Pull Request
+### Pull Requests
 
-1. Fork 后从 `main` 创建分支
-2. 保持改动范围聚焦
-3. PR 描述中说明「测了什么 / 没测什么」
-4. 确认未包含 `.env`、证书、VSIX 等敏感文件
+1. Fork and create a branch from `main`
+2. Keep changes focused in scope
+3. Describe in the PR "what was tested / what wasn't tested"
+4. Confirm no `.env`, certificates, VSIX, or other sensitive files are included
 
-## 安全漏洞
+## Security Vulnerabilities
 
-请通过 [GitHub Security Advisories](https://github.com/jornlin/devin-byok-plus/security/advisories/new) 私下报告，不要公开利用细节。
+Please report privately via [GitHub Security Advisories](https://github.com/jornlin/devin-byok-plus/security/advisories/new) — do not disclose exploitation details publicly.
 
-以下通常**不在**本仓库受理范围内（见 SECURITY.md）：
+The following are generally **outside** this repository's scope (see SECURITY.md):
 
-- 用户自行将 `.env` 提交到 Git
-- 在**非设计场景**下将代理暴露到公网
-- 违反 Devin / Codeium 服务条款本身
-- 上游模型网关的缺陷
+- Users committing their own `.env` to Git
+- Exposing the proxy to the public internet in **unintended scenarios**
+- Violations of Devin / Codeium Terms of Service themselves
+- Defects in upstream model gateways
 
-## 许可
+## License
 
-贡献的文档与代码按 [MIT License](LICENSE.txt) 授权；提交 PR 即表示你同意此许可。
+Contributed documentation and code are licensed under the [MIT License](LICENSE.txt); submitting a PR indicates your agreement to this license.

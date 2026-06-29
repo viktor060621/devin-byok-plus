@@ -5,26 +5,26 @@ const GEMINI_THINKING_LEVELS = ['', 'minimal', 'low', 'medium', 'high'];
 
 const PROVIDER_OPTIONS = {
   claude: [
-    ['', '关闭 · 不启用思考'],
-    ['low', '低 · budget 5k / adaptive'],
-    ['medium', '中 · 推荐平衡'],
-    ['high', '高 · 复杂分析/代码'],
-    ['xhigh', '极高 · Opus 4.7/4.8'],
-    ['max', 'Max · Claude 最深思考']
+    ['', 'Off · Thinking disabled'],
+    ['low', 'Low · budget 5k / adaptive'],
+    ['medium', 'Medium · Recommended balance'],
+    ['high', 'High · Complex analysis/code'],
+    ['xhigh', 'Extra High · Opus 4.7/4.8'],
+    ['max', 'Max · Claude deepest thinking']
   ],
   gpt: [
-    ['', '关闭 · 不启用 reasoning'],
-    ['low', '低 · reasoning.effort=low'],
-    ['medium', '中 · reasoning.effort=medium'],
-    ['high', '高 · reasoning.effort=high'],
-    ['xhigh', '极高 · reasoning.effort=xhigh']
+    ['', 'Off · Reasoning disabled'],
+    ['low', 'Low · reasoning.effort=low'],
+    ['medium', 'Medium · reasoning.effort=medium'],
+    ['high', 'High · reasoning.effort=high'],
+    ['xhigh', 'Extra High · reasoning.effort=xhigh']
   ],
   gemini: [
-    ['', '默认 · medium（API 默认，不覆盖）'],
-    ['minimal', 'Minimal · 最低思考 / 最低延迟'],
-    ['low', 'Low · 速度优先'],
-    ['medium', 'Medium · 推荐平衡'],
-    ['high', 'High · 最深推理']
+    ['', 'Default · medium (API default, no override)'],
+    ['minimal', 'Minimal · Lowest thinking / Lowest latency'],
+    ['low', 'Low · Speed priority'],
+    ['medium', 'Medium · Recommended balance'],
+    ['high', 'High · Deepest reasoning']
   ]
 };
 
@@ -96,7 +96,7 @@ function sanitizeEffortForProvider(provider, value) {
 function buildThinkingEffortOptionsHtml(model, current) {
   const provider = detectModelProvider(model);
   const effort = sanitizeEffortForProvider(provider, current);
-  const options = provider ? getThinkingEffortOptions(provider) : [['', '请先选择模型']];
+  const options = provider ? getThinkingEffortOptions(provider) : [['', 'Please select a model first']];
   return options.map(([value, label]) => {
     const selected = effort === value ? ' selected' : '';
     return `<option value="${value}"${selected}>${label}</option>`;
@@ -113,7 +113,7 @@ function getThinkingIntensityHint(provider) {
   if (provider === 'claude') {
     return 'Claude · adaptive / budget_tokens';
   }
-  return '思考强度';
+  return 'Thinking Intensity';
 }
 
 module.exports = {

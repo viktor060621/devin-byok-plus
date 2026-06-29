@@ -33,9 +33,9 @@ export default [
       'no-undef': 'error',
       'prefer-const': 'warn',
       'no-var': 'warn',
-      // 允许空 catch 块（用于错误抑制）
+      // Allow empty catch blocks (for error suppression)
       'no-empty': ['warn', { allowEmptyCatch: true }],
-      // 允许未使用的赋值（可能是反混淆后的遗留代码）
+      // Allow unused assignments (possibly legacy code after deobfuscation)
       'no-useless-assignment': 'warn',
     },
   },

@@ -1,6 +1,6 @@
 /**
- * environmentProbe.js 单元测试
- * 覆盖可安全验证的无状态 I/O 行为（不触发真实上游网络）
+ * environmentProbe.js unit tests
+ * Covers safely verifiable stateless I/O behavior (does not trigger real upstream network)
  */
 
 import { test } from 'node:test';
@@ -15,20 +15,20 @@ const require = createRequire(import.meta.url);
 const ep = require(join(__dirname, '../../src/services/environmentProbe.js'));
 
 test('execFileText', async (t) => {
-  await t.test('执行命令返回 stdout', async () => {
+  await t.test('Executing command returns stdout', async () => {
     const out = await ep.execFileText('node', ['-e', "process.stdout.write('hello')"], 5000);
     assert.strictEqual(out, 'hello');
   });
-  await t.test('命令失败时 reject', async () => {
+  await t.test('Reject when command fails', async () => {
     await assert.rejects(ep.execFileText('node', ['-e', 'process.exit(1)'], 5000));
   });
 });
 
 test('isPortFree', async (t) => {
-  await t.test('未占用端口返回 true', async () => {
+  await t.test('Returns true for unused port', async () => {
     assert.strictEqual(await ep.isPortFree(0), true);
   });
-  await t.test('被占用端口返回 false', async () => {
+  await t.test('Returns false for occupied port', async () => {
     const server = net.createServer();
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
     const port = server.address().port;
@@ -39,13 +39,13 @@ test('isPortFree', async (t) => {
 });
 
 test('getPortListeners', async (t) => {
-  await t.test('端口为空返回空数组', async () => {
+  await t.test('Returns empty array for empty port', async () => {
     assert.deepStrictEqual(await ep.getPortListeners(0), []);
   });
 });
 
-test('readWindsurfProductInfo（注入 vscode）', async (t) => {
-  await t.test('无 appRoot 时回退到 env 信息', () => {
+test('readWindsurfProductInfo (inject vscode)', async (t) => {
+  await t.test('Fallback to env info when appRoot is missing', () => {
     const info = ep.readWindsurfProductInfo({
       env: { appRoot: '', appName: 'TestIDE' },
       version: '1.2.3',
@@ -56,23 +56,23 @@ test('readWindsurfProductInfo（注入 vscode）', async (t) => {
   });
 });
 
-test('probeConfiguredModelStream 前置校验', async (t) => {
-  await t.test('未设置默认模型', async () => {
+test('probeConfiguredModelStream pre-validation', async (t) => {
+  await t.test('Default model not set', async () => {
     const r = await ep.probeConfiguredModelStream({ DEFAULT_MODEL: '' });
     assert.strictEqual(r.ok, false);
-    assert.strictEqual(r.detail, '未设置默认模型');
+    assert.strictEqual(r.detail, 'Default model not set');
   });
-  await t.test('未配置 API Key', async () => {
+  await t.test('API Key not configured', async () => {
     const r = await ep.probeConfiguredModelStream({ DEFAULT_MODEL: 'claude-opus-4-8' });
     assert.strictEqual(r.ok, false);
-    assert.strictEqual(r.detail, '未配置 API Key');
+    assert.strictEqual(r.detail, 'API Key not configured');
   });
-  await t.test('GPT 模型暂不覆盖', async () => {
+  await t.test('GPT models not covered yet', async () => {
     const r = await ep.probeConfiguredModelStream({
       DEFAULT_MODEL: 'gpt-5.4',
       ANTHROPIC_API_KEY: 'sk-x',
     });
     assert.strictEqual(r.ok, false);
-    assert.match(r.detail, /先覆盖 Claude\/Opus/);
+    assert.match(r.detail, /Cover Claude\/Opus first/);
   });
 });

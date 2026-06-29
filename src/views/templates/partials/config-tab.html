@@ -1,43 +1,43 @@
-<!-- 配置连接 Tab -->
+<!-- Connection Configuration Tab -->
 <div class="byok-grid">
-    <!-- BYOK #1 配置卡片 -->
+    <!-- BYOK #1 Configuration Card -->
     <div class="byok-card byok1-stripe">
         <div class="byok-card-head {{byok1HeadCollapsed}}" data-ws-toggle="byok1Body">
             <span class="byok-card-title">BYOK #1 · Claude Opus 4 BYOK</span>
             <span class="badge {{byok1BadgeClass}}">{{byok1BadgeText}}</span>
         </div>
         <div id="byok1Body" class="byok-card-body {{byok1BodyHidden}}">
-            <div class="fg"><label>Base URL（可选）</label><input type="text" id="cfgByok1Host" value="{{byok1Host}}" placeholder="例如 api-a.example.com"></div>
+            <div class="fg"><label>Base URL (Optional)</label><input type="text" id="cfgByok1Host" value="{{byok1Host}}" placeholder="e.g. api-a.example.com"></div>
             <div class="fg"><label>API Key</label><input type="password" id="cfgByok1Key" value="{{byok1Key}}" placeholder="BYOK #1 API Key" autocomplete="off"></div>
             <div class="btns" style="margin-bottom:6px">
-                <button type="button" class="btn btn-s sm" data-ws-action="importExternalConfig" data-ws-source="claude" data-ws-slot="1">导入 Claude 配置</button>
-                <button type="button" class="btn btn-s sm" data-ws-action="importExternalConfig" data-ws-source="codex" data-ws-slot="1">导入 GPT 配置</button>
+                <button type="button" class="btn btn-s sm" data-ws-action="importExternalConfig" data-ws-source="claude" data-ws-slot="1">Import Claude Config</button>
+                <button type="button" class="btn btn-s sm" data-ws-action="importExternalConfig" data-ws-source="codex" data-ws-slot="1">Import GPT Config</button>
             </div>
             <div class="row" style="gap:6px;margin-bottom:6px">
                 <select id="cfgByok1Model" style="flex:1;font-size:12px;padding:5px 8px">{{byok1ModelOption}}</select>
-                <button type="button" class="btn btn-s sm" data-ws-action="fetchModels" data-ws-slot="1" style="padding:4px 8px">加载模型</button>
+                <button type="button" class="btn btn-s sm" data-ws-action="fetchModels" data-ws-slot="1" style="padding:4px 8px">Load Models</button>
             </div>
             <div class="fg" id="cfgByok1ThinkingEffortRow"><label id="cfgByok1ThinkingLabel">{{byok1ThinkingLabel}}</label><select id="cfgByok1ThinkingEffort">{{byok1ThinkingOptions}}</select></div>
             <div id="modelFetchStatus1" style="font-size:10px;color:{{textColor}}"></div>
         </div>
     </div>
 
-    <!-- BYOK #2 配置卡片 -->
+    <!-- BYOK #2 Configuration Card -->
     <div class="byok-card byok2-stripe">
         <div class="byok-card-head {{byok2HeadCollapsed}}" data-ws-toggle="byok2Body">
             <span class="byok-card-title">BYOK #2 · Claude Opus 4 Thinking BYOK</span>
             <span class="badge {{byok2BadgeClass}}">{{byok2BadgeText}}</span>
         </div>
         <div id="byok2Body" class="byok-card-body {{byok2BodyHidden}}">
-            <div class="fg"><label>Base URL（可选）</label><input type="text" id="cfgByok2Host" value="{{byok2Host}}" placeholder="例如 api-b.example.com"></div>
+            <div class="fg"><label>Base URL (Optional)</label><input type="text" id="cfgByok2Host" value="{{byok2Host}}" placeholder="e.g. api-b.example.com"></div>
             <div class="fg"><label>API Key</label><input type="password" id="cfgByok2Key" value="{{byok2Key}}" placeholder="BYOK #2 API Key" autocomplete="off"></div>
             <div class="btns" style="margin-bottom:6px">
-                <button type="button" class="btn btn-s sm" data-ws-action="importExternalConfig" data-ws-source="claude" data-ws-slot="2">导入 Claude 配置</button>
-                <button type="button" class="btn btn-s sm" data-ws-action="importExternalConfig" data-ws-source="codex" data-ws-slot="2">导入 GPT 配置</button>
+                <button type="button" class="btn btn-s sm" data-ws-action="importExternalConfig" data-ws-source="claude" data-ws-slot="2">Import Claude Config</button>
+                <button type="button" class="btn btn-s sm" data-ws-action="importExternalConfig" data-ws-source="codex" data-ws-slot="2">Import GPT Config</button>
             </div>
             <div class="row" style="gap:6px;margin-bottom:6px">
                 <select id="cfgByok2Model" style="flex:1;font-size:12px;padding:5px 8px">{{byok2ModelOption}}</select>
-                <button type="button" class="btn btn-s sm" data-ws-action="fetchModels" data-ws-slot="2" style="padding:4px 8px">加载模型</button>
+                <button type="button" class="btn btn-s sm" data-ws-action="fetchModels" data-ws-slot="2" style="padding:4px 8px">Load Models</button>
             </div>
             <div class="fg" id="cfgByok2ThinkingEffortRow"><label id="cfgByok2ThinkingLabel">{{byok2ThinkingLabel}}</label><select id="cfgByok2ThinkingEffort">{{byok2ThinkingOptions}}</select></div>
             <div id="modelFetchStatus2" style="font-size:10px;color:{{textColor}}"></div>
@@ -45,47 +45,47 @@
     </div>
 </div>
 
-<!-- 高级路由配置 -->
+<!-- Advanced Routing Configuration -->
 <div class="card" style="margin-top:12px">
     <div class="card-head collapsible-head collapsed" data-ws-toggle="advancedRouteBody">
-        <span>高级路由配置</span>
+        <span>Advanced Routing Configuration</span>
     </div>
     <div id="advancedRouteBody" class="hidden" style="padding-top:8px">
         <div class="fg">
-            <label>Anthropic API 路径</label>
+            <label>Anthropic API Path</label>
             <input type="text" id="cfgAnthropicPath" value="{{anthropicPath}}" placeholder="/v1/messages">
         </div>
         <div class="fg">
-            <label>OpenAI API 路径</label>
+            <label>OpenAI API Path</label>
             <input type="text" id="cfgOpenaiPath" value="{{openaiPath}}" placeholder="/v1/responses">
         </div>
         <div class="fg">
-            <label>最大 Token</label>
+            <label>Max Tokens</label>
             <input type="number" id="cfgMaxTokens" value="{{maxTokens}}" placeholder="16384">
         </div>
         <div class="fg" style="margin-bottom:0">
-            <label>完成超时（毫秒）</label>
+            <label>Completion Timeout (ms)</label>
             <input type="number" id="cfgCompletionTimeoutMs" value="{{completionTimeout}}" placeholder="12000">
         </div>
     </div>
 </div>
 
-<!-- 提示词配置（折叠卡片） -->
+<!-- Prompt Configuration (Collapsible Card) -->
 <div class="card" style="margin-top:12px">
     <div class="card-head collapsible-head collapsed" data-ws-toggle="promptBody">
-        <span>提示词</span>
+        <span>Prompts</span>
         <span class="badge {{promptBadgeClass}} ml-auto mr-1">{{promptBadgeText}}</span>
     </div>
     <div id="promptBody" class="hidden" style="padding-top:8px">
         <div class="empty-text" style="margin-bottom:8px">{{promptStatus}}</div>
         <div class="btns">
-            <button type="button" class="btn btn-s sm" data-ws-action="openPromptTemplates">模板</button>
-            <button type="button" class="btn btn-s sm" data-ws-action="openSystemPrompt">自定义</button>
+            <button type="button" class="btn btn-s sm" data-ws-action="openPromptTemplates">Templates</button>
+            <button type="button" class="btn btn-s sm" data-ws-action="openSystemPrompt">Custom</button>
         </div>
     </div>
 </div>
 
-<!-- 保存按钮 -->
+<!-- Save Button -->
 <div class="btns" style="margin-top:12px;padding-top:12px;border-top:1px solid {{borderColor}}">
-    <button type="button" class="btn btn-p" data-ws-action="saveConfig">💾 保存配置</button>
+    <button type="button" class="btn btn-p" data-ws-action="saveConfig">💾 Save Configuration</button>
 </div>

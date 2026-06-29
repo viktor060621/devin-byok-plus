@@ -1,6 +1,6 @@
 /**
- * sidebarTemplate.js 单元测试
- * 测试 HTML 模板渲染功能
+ * sidebarTemplate.js unit test
+ * Tests HTML template rendering functionality
  */
 
 import { test } from 'node:test';
@@ -13,19 +13,19 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const projectRoot = join(__dirname, '../..');
 
-// 动态导入 sidebarTemplate
+// Dynamically import sidebarTemplate
 let renderSidebarHtml;
 
-test('sidebarTemplate.js 模块加载', async (t) => {
-  await t.test('应该能够加载模块', async () => {
+test('sidebarTemplate.js module loading', async (t) => {
+  await t.test('should be able to load the module', async () => {
     const module = await import(join(projectRoot, 'src/views/sidebarTemplate.js'));
     renderSidebarHtml = module.renderSidebarHtml;
-    assert.ok(renderSidebarHtml, '模块应该导出 renderSidebarHtml 函数');
-    assert.strictEqual(typeof renderSidebarHtml, 'function', 'renderSidebarHtml 应该是函数');
+    assert.ok(renderSidebarHtml, 'Module should export renderSidebarHtml function');
+    assert.strictEqual(typeof renderSidebarHtml, 'function', 'renderSidebarHtml should be a function');
   });
 });
 
-test('HTML 结构渲染', async (t) => {
+test('HTML structure rendering', async (t) => {
   const mockContext = {
     nonce: 'test-nonce-123',
     cspSource: 'vscode-resource:',
@@ -42,57 +42,57 @@ test('HTML 结构渲染', async (t) => {
     tmp17: '#888',
     tmp21: '#444',
     tmp25: '', tmp26: '', tmp27: '', tmp28: '', tmp29: '', tmp30: '', tmp31: '', tmp32: '',
-    tmp3: '', tmp4: '', tmp5: false, tmp6: '', tmp34: 'badge-warning', tmp35: '未安装', tmp36: '等待日志...'
+    tmp3: '', tmp4: '', tmp5: false, tmp6: '', tmp34: 'badge-warning', tmp35: 'Not Installed', tmp36: 'Waiting for logs...'
   };
 
-  await t.test('应该返回有效的 HTML 字符串', () => {
+  await t.test('should return a valid HTML string', () => {
     const html = renderSidebarHtml(mockContext);
-    assert.ok(html, '应该返回 HTML');
-    assert.ok(html.includes('<!DOCTYPE html>'), '应该包含 DOCTYPE');
-    assert.ok(html.includes('<html'), '应该包含 html 标签');
+    assert.ok(html, 'Should return HTML');
+    assert.ok(html.includes('<!DOCTYPE html>'), 'Should contain DOCTYPE');
+    assert.ok(html.includes('<html'), 'Should contain html tag');
   });
 
-  await t.test('应该包含必要的 meta 标签', () => {
+  await t.test('should contain necessary meta tags', () => {
     const html = renderSidebarHtml(mockContext);
-    assert.ok(html.includes('<meta charset="UTF-8">'), '应该包含 charset meta');
-    assert.ok(html.includes('Content-Security-Policy'), '应该包含 CSP meta');
+    assert.ok(html.includes('<meta charset="UTF-8">'), 'Should contain charset meta');
+    assert.ok(html.includes('Content-Security-Policy'), 'Should contain CSP meta');
   });
 
-  await t.test('应该包含三个 Tab 按钮', () => {
+  await t.test('should contain three Tab buttons', () => {
     const html = renderSidebarHtml(mockContext);
-    assert.ok(html.includes('data-tab="tab-system"'), '应该包含系统补丁 tab');
-    assert.ok(html.includes('data-tab="tab-config"'), '应该包含配置连接 tab');
-    assert.ok(html.includes('data-tab="tab-control"'), '应该包含控制状态 tab');
+    assert.ok(html.includes('data-tab="tab-system"'), 'Should contain system patch tab');
+    assert.ok(html.includes('data-tab="tab-config"'), 'Should contain config connection tab');
+    assert.ok(html.includes('data-tab="tab-control"'), 'Should contain control status tab');
   });
 
-  await t.test('应该包含使用教程', () => {
+  await t.test('should contain usage tutorial', () => {
     const html = renderSidebarHtml(mockContext);
-    assert.ok(html.includes('📖 使用教程'), '应该包含使用教程标题');
-    assert.ok(html.includes('tutorialBody'), '应该包含教程内容区域');
+    assert.ok(html.includes('📖 Usage Tutorial'), 'Should contain usage tutorial title');
+    assert.ok(html.includes('tutorialBody'), 'Should contain tutorial body area');
   });
 
-  await t.test('应该包含保存配置按钮', () => {
+  await t.test('should contain save configuration button', () => {
     const html = renderSidebarHtml(mockContext);
-    assert.ok(html.includes('💾 保存配置'), '应该包含保存按钮');
-    assert.ok(html.includes('data-ws-action="saveConfig"'), '应该有 saveConfig action');
+    assert.ok(html.includes('💾 Save Config'), 'Should contain save button');
+    assert.ok(html.includes('data-ws-action="saveConfig"'), 'Should have saveConfig action');
   });
 
-  await t.test('应该包含日志控制按钮', () => {
+  await t.test('should contain log control buttons', () => {
     const html = renderSidebarHtml(mockContext);
-    assert.ok(html.includes('data-ws-action="clearLogs"'), '应该有清空日志按钮');
-    assert.ok(html.includes('data-ws-action="toggleLogPause"'), '应该有暂停日志按钮');
-    assert.ok(html.includes('data-ws-action="copyLogs"'), '应该有复制日志按钮');
+    assert.ok(html.includes('data-ws-action="clearLogs"'), 'Should have clear logs button');
+    assert.ok(html.includes('data-ws-action="toggleLogPause"'), 'Should have pause logs button');
+    assert.ok(html.includes('data-ws-action="copyLogs"'), 'Should have copy logs button');
   });
 
-  await t.test('应该包含高级路由配置', () => {
+  await t.test('should contain advanced route configuration', () => {
     const html = renderSidebarHtml(mockContext);
-    assert.ok(html.includes('高级路由配置'), '应该包含高级路由标题');
-    assert.ok(html.includes('cfgAnthropicPath'), '应该包含 Anthropic 路径配置');
-    assert.ok(html.includes('cfgOpenaiPath'), '应该包含 OpenAI 路径配置');
+    assert.ok(html.includes('Advanced Route Configuration'), 'Should contain advanced route title');
+    assert.ok(html.includes('cfgAnthropicPath'), 'Should contain Anthropic path config');
+    assert.ok(html.includes('cfgOpenaiPath'), 'Should contain OpenAI path config');
   });
 });
 
-test('XSS 防护', async (t) => {
+test('XSS protection', async (t) => {
   const maliciousContext = {
     nonce: '<script>alert("xss")</script>',
     cspSource: 'vscode-resource:',
@@ -111,21 +111,21 @@ test('XSS 防护', async (t) => {
     tmp25: '<script>evil()</script>',
     tmp26: '"><script>alert("xss")</script>',
     tmp27: '', tmp28: '', tmp29: '', tmp30: '', tmp31: '', tmp32: '',
-    tmp3: '', tmp4: '', tmp5: false, tmp6: '', tmp34: 'badge-warning', tmp35: '未安装', tmp36: '等待日志...'
+    tmp3: '', tmp4: '', tmp5: false, tmp6: '', tmp34: 'badge-warning', tmp35: 'Not Installed', tmp36: 'Waiting for logs...'
   };
 
-  await t.test('应该转义用户输入', () => {
+  await t.test('should escape user input', () => {
     const html = renderSidebarHtml(maliciousContext);
-    // 校验危险标签未以可执行形式出现（尖括号必须被转义）
-    assert.ok(!html.includes('<script>alert'), '不应该包含未转义的 script 标签');
-    assert.ok(!html.includes('<img src=x onerror'), '不应该包含未转义的 img 标签');
-    // 反向确认：恶意内容应以转义实体形式存在
-    assert.ok(html.includes('&lt;script&gt;') || html.includes('&lt;img'), '危险输入应被转义为 HTML 实体');
+    // Verify dangerous tags do not appear in executable form (angle brackets must be escaped)
+    assert.ok(!html.includes('<script>alert'), 'Should not contain unescaped script tag');
+    assert.ok(!html.includes('<img src=x onerror'), 'Should not contain unescaped img tag');
+    // Reverse confirmation: malicious content should exist as escaped entities
+    assert.ok(html.includes('&lt;script&gt;') || html.includes('&lt;img'), 'Dangerous input should be escaped to HTML entities');
   });
 });
 
-test('边界情况处理', async (t) => {
-  await t.test('应该处理空值', () => {
+test('Boundary case handling', async (t) => {
+  await t.test('should handle empty values', () => {
     const emptyContext = {
       nonce: '', cspSource: '', scriptUri: '', cssUri: '',
       tmp02: { hybridPort: 0, inferencePort: 0, running: false, uptime: 0, requestCount: 0 },
@@ -135,10 +135,10 @@ test('边界情况处理', async (t) => {
       tmp34: '', tmp35: '', tmp36: ''
     };
     const html = renderSidebarHtml(emptyContext);
-    assert.ok(html.length > 0, '即使值为空也应该返回 HTML');
+    assert.ok(html.length > 0, 'Should return HTML even if values are empty');
   });
 
-  await t.test('应该处理未定义的值', () => {
+  await t.test('should handle undefined values', () => {
     const minimalContext = {
       nonce: 'test',
       cspSource: 'vscode-resource:',
@@ -153,15 +153,15 @@ test('边界情况处理', async (t) => {
       tmp17: '#888',
       tmp21: '#444',
       tmp34: 'badge-warning',
-      tmp35: '未安装',
-      tmp36: '等待日志...'
+      tmp35: 'Not Installed',
+      tmp36: 'Waiting for logs...'
     };
     const html = renderSidebarHtml(minimalContext);
-    assert.ok(html.length > 0, '缺少部分值时应该返回 HTML');
+    assert.ok(html.length > 0, 'Should return HTML when some values are missing');
   });
 });
 
-test('DOM id 完整性', async (t) => {
+test('DOM id integrity', async (t) => {
   const mockContext = {
     nonce: 'test-nonce',
     cspSource: 'vscode-resource:',
@@ -178,10 +178,10 @@ test('DOM id 完整性', async (t) => {
     tmp17: '#888',
     tmp21: '#444',
     tmp25: '', tmp26: '', tmp27: '', tmp28: '', tmp29: '', tmp30: '', tmp31: '', tmp32: '',
-    tmp3: '', tmp4: '', tmp5: false, tmp6: '', tmp34: 'badge-warning', tmp35: '未安装', tmp36: '等待日志...'
+    tmp3: '', tmp4: '', tmp5: false, tmp6: '', tmp34: 'badge-warning', tmp35: 'Not Installed', tmp36: 'Waiting for logs...'
   };
 
-  await t.test('应该包含所有关键 DOM id', () => {
+  await t.test('should contain all critical DOM ids', () => {
     const html = renderSidebarHtml(mockContext);
     const criticalIds = [
       'tutorialBody',
@@ -195,15 +195,15 @@ test('DOM id 完整性', async (t) => {
     ];
 
     criticalIds.forEach(id => {
-      assert.ok(html.includes(`id="${id}"`), `应该包含 id="${id}"`);
+      assert.ok(html.includes(`id="${id}"`), `Should contain id="${id}"`);
     });
   });
 
-  await t.test('不应该有重复的 id', () => {
+  await t.test('should not have duplicate ids', () => {
     const html = renderSidebarHtml(mockContext);
     const idMatches = html.match(/id="([^"]+)"/g) || [];
     const ids = idMatches.map(m => m.match(/id="([^"]+)"/)[1]);
     const uniqueIds = new Set(ids);
-    assert.strictEqual(ids.length, uniqueIds.size, '不应该有重复的 DOM id');
+    assert.strictEqual(ids.length, uniqueIds.size, 'Should not have duplicate DOM ids');
   });
 });

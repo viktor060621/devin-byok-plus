@@ -73,23 +73,23 @@ function resolveConfiguredModel(arg0) {
   return ANTHROPIC_FALLBACK_MODEL;
 }
 /**
- * 检测模型是否需要配置默认值
- * @param {string} modelName - 模型名称
- * @returns {boolean} - 是否缺少必需的配置
+ * Detect whether model needs default configuration
+ * @param {string} modelName - model name
+ * @returns {boolean} - whether required configuration is missing
  */
 function requiresConfiguredDefaultModel(arg0) {
   const tmp1 = String(arg0 || "").trim();
   const tmp2 = getByokSlot(tmp1);
 
-  // BYOK 槽位模型检查
+  // BYOK slot model check
   if (tmp2) {
     return !getSlotModel(tmp2);
   }
 
-  // 实际模型名（非 MODEL_* 常量）
+  // actual model name (not MODEL_* constant)
   const tmp3 = tmp1 && !tmp1.startsWith("MODEL_") ? tmp1 : "";
 
-  // 检查是否映射到 __DEFAULT__
+  // Check if mapped to __DEFAULT__
   const tmp4 = MODEL_MAP[tmp1] || MODEL_MAP[tmp3];
   return tmp4 === "__DEFAULT__" && !getDefaultModel();
 }
@@ -146,25 +146,25 @@ function sanitizeLogBody(arg0) {
 function buildProviderErrorMessage(arg0, arg1, arg2) {
   const tmp3 = String(arg2 || "").toLowerCase();
   if (/convert_request_failed|not implemented|not_implemented|new_api_error|responses api|invalid.*responses/.test(tmp3)) {
-    return "[" + arg0 + " Error " + arg1 + "] 当前网关不支持 OpenAI Responses API，代理会尝试回退到 /v1/chat/completions；若仍失败，请在高级路由中将 OpenAI API Path 设置为 /v1/chat/completions。";
+    return "[" + arg0 + " Error " + arg1 + "] Current gateway does not support OpenAI Responses API, proxy will try falling back to /v1/chat/completions; if still failing, set OpenAI API Path to /v1/chat/completions in Advanced Routing.";
   }
   if (/signature.*field required|field required.*signature|validationexception/.test(tmp3) && tmp3.includes("signature")) {
-    return "[" + arg0 + " Error " + arg1 + "] Bedrock/Anthropic thinking 历史缺少 signature。请开启新对话，或关闭 BYOK #2 思考强度；代理默认会剔除无 signature 的 thinking 块。";
+    return "[" + arg0 + " Error " + arg1 + "] Bedrock/Anthropic thinking history missing signature. Please start a new conversation, or disable BYOK #2 thinking effort; proxy will strip thinking blocks without signature by default.";
   }
   if (/thinking.*enabled.*not supported|enabled.*not supported.*adaptive|output_config\.effort/.test(tmp3)) {
-    return "[" + arg0 + " Error " + arg1 + "] 当前 Claude/Bedrock 模型要求 adaptive thinking。请升级插件或确认模型名是 Claude 4 系列；代理会对 Claude 4 使用 thinking.adaptive + output_config.effort。";
+    return "[" + arg0 + " Error " + arg1 + "] Current Claude/Bedrock model requires adaptive thinking. Please upgrade the extension or confirm model name is Claude 4 series; proxy will use thinking.adaptive + output_config.effort for Claude 4.";
   }
   if (/thinking_config|unknown.*thinking|invalid.*thinking|extra_body|unrecognized.*field/.test(tmp3)) {
-    return "[" + arg0 + " Error " + arg1 + "] 当前网关不支持 Gemini/OpenAI 兼容 thinking 扩展字段，代理会尝试不带 thinking 的 Chat Completions 回退。";
+    return "[" + arg0 + " Error " + arg1 + "] Current gateway does not support Gemini/OpenAI compatible thinking extension fields, proxy will try Chat Completions fallback without thinking.";
   }
   if (arg1 === 401 && tmp3.includes("invalid") && tmp3.includes("key")) {
     return "[" + arg0 + " Error 401] Invalid API key. If using the cloud gateway, check the server-side upstream key; otherwise update the local " + arg0 + " key in the control panel.";
   }
   if (arg1 === 503 && (tmp3.includes("no available accounts") || tmp3.includes("overloaded") || tmp3.includes("unavailable"))) {
-    return "[" + arg0 + " Error 503] 当前模型池暂无可用资源或上游过载，请切换到 Sonnet/默认模型后重试。";
+    return "[" + arg0 + " Error 503] Current model pool has no available resources or upstream is overloaded, please switch to Sonnet/default model and retry.";
   }
   if (arg1 === 403 && tmp3.includes("/v1/messages")) {
-    return "[" + arg0 + " Error 403] 当前分组不允许 /v1/messages 通道，请切换 OpenAI 兼容模型或使用支持 Anthropic Messages 的分组。";
+    return "[" + arg0 + " Error 403] Current group does not allow /v1/messages channel, please switch to OpenAI-compatible model or use a group that supports Anthropic Messages.";
   }
   return "[" + arg0 + " Error " + arg1 + "]";
 }
@@ -286,7 +286,7 @@ export function handleGetChatMessage(arg0, arg1, arg2) {
   const tmp9 = crypto.randomUUID();
   const tmp10 = getByokSlot(tmp7);
 
-  // ✅ 提前验证模型配置
+  // ✅ Validate model configuration in advance
   if (requiresConfiguredDefaultModel(tmp7)) {
     let tmp02 = "Default model not configured. Please set DEFAULT_MODEL or BYOK1_MODEL in .env.";
     if (tmp10 === 2) {
@@ -304,7 +304,7 @@ export function handleGetChatMessage(arg0, arg1, arg2) {
   const tmp13 = buildThinkingOptions(tmp11, isOpenAIModel(tmp11), tmp10);
   tmp11 = stripThinkingSuffix(tmp11);
   if (!tmp11) {
-    const tmp02 = "未解析到可用模型。请先在 Devin BYOK Bridge 中加载模型并选择默认模型。";
+    const tmp02 = "No available model resolved. Please load a model in Devin BYOK Bridge and select a default model first.";
     console.error("  ❌ Empty resolved model for requested model " + (tmp7 || "unknown"));
     writeModelConfigError(arg1, tmp9, tmp02);
     return;
@@ -403,11 +403,11 @@ function describeNetworkError(arg0, arg1, arg2) {
   const tmp4 = arg0?.message || String(arg0 || "unknown error");
   const tmp5 = /^198\.(18|19)\./.test(arg1 || "");
   if (tmp3 === "ETIMEDOUT") {
-    const tmp02 = tmp5 ? "可能是 VPN/TUN/代理分流生成的假 IP 未正确回连，请检查分流规则或将目标域名设为直连。" : "请检查当前网络、系统代理或上游出口是否可达。";
+    const tmp02 = tmp5 ? "It might be that the fake IP generated by VPN/TUN/proxy split tunneling did not reconnect correctly. Please check the split rules or set the target domain to direct connection." : "Please check the current network, system proxy, or whether the upstream exit is reachable.";
     return tmp4 + " (" + tmp02 + ")";
   }
   if (tmp3 === "ECONNRESET") {
-    return tmp4 + " (上游连接被重置，常见于网络抖动、代理中途断链或对端主动关闭)";
+    return tmp4 + " (Upstream connection reset, common in network jitter, proxy disconnection midway, or active closure by the peer)";
   }
   return "" + tmp4 + (arg1 ? " (" + arg1 + ":" + arg2 + ")" : "");
 }
@@ -679,16 +679,16 @@ export function buildOpenAIChatCompletionsBody({
   }
   return tmp19;
 }
-// 判断是否应该重试 OpenAI 请求
+// Determine if the OpenAI request should be retried
 function shouldRetryOpenAIRequest(statusCode, error, retryCount) {
   const MAX_RETRIES = parseInt(process.env.MAX_RETRIES || "3", 10);
 
-  // 超过最大重试次数
+  // Exceeded maximum retry count
   if (retryCount >= MAX_RETRIES) {
     return false;
   }
 
-  // 使用通用的重试判断逻辑
+  // Use common retry judgment logic
   return isRetriableError(error, statusCode);
 }
 
@@ -855,7 +855,7 @@ function streamAnthropic(arg0, arg1, {
     tmp8.mark(retryCount === 0 ? "upstream_request_start" : `upstream_retry_${retryCount}`, "bytes=" + Buffer.byteLength(tmp16));
   }
 
-  // 检查熔断器状态
+  // Check circuit breaker status
   const circuitBreaker = serviceCircuitBreakers.anthropic;
   if (!circuitBreaker.allowRequest()) {
     console.error("  🔒 Anthropic circuit breaker is OPEN - request blocked");
@@ -863,7 +863,7 @@ function streamAnthropic(arg0, arg1, {
     return;
   }
 
-  let hasReceivedData = false; // 标记是否接收到任何数据
+  let hasReceivedData = false; // Mark whether any data has been received
 
   tmp17 = tmp19.request({
     hostname: tmp12.parsed.hostname,
@@ -894,7 +894,7 @@ function streamAnthropic(arg0, arg1, {
         console.error("  ❌ Body: " + sanitizeLogBody(tmp02));
         const tmp03 = buildProviderErrorMessage("Anthropic", arg02.statusCode, tmp02);
 
-        // 判断是否应该重试
+        // Determine if retry should occur
         if (shouldRetryAnthropicRequest(arg02.statusCode, null, retryCount, hasReceivedData)) {
           retryAnthropicRequest(arg0, arg1, {
             systemPrompt: tmp2, messages: tmp3, tools: tmp4, toolChoice: tmp5,
@@ -945,7 +945,7 @@ function streamAnthropic(arg0, arg1, {
     }
     fn2();
     arg02.on("data", arg03 => {
-      hasReceivedData = true; // 标记已接收到数据
+      hasReceivedData = true; // Mark that data has been received
       if (tmp8 && isFirstChunk) {
         tmp8.mark("first_upstream_chunk", "bytes=" + Buffer.byteLength(arg03));
         isFirstChunk = false;
@@ -978,7 +978,7 @@ function streamAnthropic(arg0, arg1, {
         }
         tmp18.finalize("  ✅ Stream ended (forced stop)");
       } else if (processor.isDone) {
-        circuitBreaker.recordSuccess(); // 成功请求，重置熔断器
+        circuitBreaker.recordSuccess(); // Successful request, reset circuit breaker
         tmp18.finalize("  ✅ Stream ended normally");
       }
     });
@@ -1007,7 +1007,7 @@ function streamAnthropic(arg0, arg1, {
     }
     console.error("  ❌ Anthropic request timeout after " + ANTHROPIC_REQUEST_TIMEOUT_MS + "ms");
 
-    // 超时错误：判断是否应该重试
+    // Timeout error: determine if it should retry
     const timeoutError = { code: "ETIMEDOUT", timeout: true };
     if (shouldRetryAnthropicRequest(0, timeoutError, retryCount, hasReceivedData)) {
       tmp17.destroy();
@@ -1029,7 +1029,7 @@ function streamAnthropic(arg0, arg1, {
     const tmp1 = describeNetworkError(arg02, tmp12.host, tmp12.parsed.port);
     console.error("  ❌ Anthropic request error: " + tmp1);
 
-    // 网络错误：判断是否应该重试
+    // Network error: determine if it should retry
     if (shouldRetryAnthropicRequest(0, arg02, retryCount, hasReceivedData)) {
       retryAnthropicRequest(arg0, arg1, {
         systemPrompt: tmp2, messages: tmp3, tools: tmp4, toolChoice: tmp5,
@@ -1047,25 +1047,25 @@ function streamAnthropic(arg0, arg1, {
   }
 }
 
-// 判断是否应该重试 Anthropic 请求
+// Determine if Anthropic request should be retried
 function shouldRetryAnthropicRequest(statusCode, error, retryCount, hasReceivedData) {
   const MAX_RETRIES = parseInt(process.env.MAX_RETRIES || "3", 10);
 
-  // 超过最大重试次数
+  // Exceeded maximum retry attempts
   if (retryCount >= MAX_RETRIES) {
     return false;
   }
 
-  // 如果已经接收到数据（流已经开始），则不重试（避免重复数据）
+  // If data has already been received (stream has started), do not retry (to avoid duplicate data)
   if (hasReceivedData) {
     return false;
   }
 
-  // 使用通用的重试判断逻辑
+  // Use general retry logic
   return isRetriableError(error, statusCode);
 }
 
-// 重试 Anthropic 请求
+// Retry Anthropic request
 function retryAnthropicRequest(arg0, arg1, options, currentRetryCount, statusCode, error) {
   const nextRetryCount = currentRetryCount + 1;
   const isTimeout = isTimeoutError(error);
@@ -1210,7 +1210,7 @@ function streamOpenAI(arg0, arg1, {
   const fn2 = (retryCount = 0, lastError = null) => {
     const tmp02 = tmp33[tmp34++];
     if (!tmp02) {
-      // 所有路径都尝试完毕，判断是否应该网络层重试
+      // All paths attempted, determine if network layer retry should occur
       if (lastError && shouldRetryOpenAIRequest(0, lastError, retryCount)) {
         const isTimeout = isTimeoutError(lastError);
         const delay = calculateRetryDelay(retryCount, 0, {}, isTimeout);
@@ -1219,7 +1219,7 @@ function streamOpenAI(arg0, arg1, {
         emitStreamStatus("retry", `OpenAI retry ${retryCount + 1} after ${delay}ms (${errorDesc})`);
 
         setTimeout(() => {
-          tmp34 = 0; // 重置路径索引
+          tmp34 = 0; // Reset path index
           fn2(retryCount + 1, null);
         }, delay);
         return;
@@ -1243,7 +1243,7 @@ function streamOpenAI(arg0, arg1, {
       tmp10.mark(markName, "bytes=" + Buffer.byteLength(tmp03) + " tools=" + (tmp16 && tmp4 ? tmp4.length : 0));
     }
 
-    // 检查熔断器状态
+    // Check circuit breaker status
     const circuitBreaker = serviceCircuitBreakers.openai;
     if (!circuitBreaker.allowRequest()) {
       console.error("  🔒 OpenAI circuit breaker is OPEN - request blocked");
@@ -1251,7 +1251,7 @@ function streamOpenAI(arg0, arg1, {
       return;
     }
 
-    let hasReceivedData = false; // 标记是否接收到任何数据
+    let hasReceivedData = false; // Mark whether any data has been received
 
     tmp23 = tmp27.request({
       hostname: tmp14.parsed.hostname,
@@ -1294,7 +1294,7 @@ function streamOpenAI(arg0, arg1, {
             return;
           }
 
-          // 判断是否应该重试（在所有路径尝试完之后）
+          // Determine if retry should occur (after all paths have been attempted)
           if (tmp34 >= tmp33.length && shouldRetryOpenAIRequest(arg02.statusCode, null, retryCount)) {
             const isTimeout = false;
             const delay = calculateRetryDelay(retryCount, arg02.statusCode, {}, isTimeout);
@@ -1302,7 +1302,7 @@ function streamOpenAI(arg0, arg1, {
             emitStreamStatus("retry", `OpenAI retry ${retryCount + 1} after ${delay}ms (HTTP ${arg02.statusCode})`);
 
             setTimeout(() => {
-              tmp34 = 0; // 重置路径索引
+              tmp34 = 0; // Reset path index
               fn2(retryCount + 1, null);
             }, delay);
             return;
@@ -1331,7 +1331,7 @@ function streamOpenAI(arg0, arg1, {
       console.error("  ❌ OpenAI request timeout after " + OPENAI_REQUEST_TIMEOUT_MS + "ms");
       fn("request timeout " + OPENAI_REQUEST_TIMEOUT_MS + "ms");
 
-      // 超时错误：判断是否应该重试
+      // Timeout error: determine if retry should occur
       const timeoutError = { code: "ETIMEDOUT", timeout: true };
       if (!hasReceivedData && shouldRetryOpenAIRequest(0, timeoutError, retryCount)) {
         tmp23.destroy();
@@ -1341,7 +1341,7 @@ function streamOpenAI(arg0, arg1, {
         emitStreamStatus("retry", `OpenAI retry ${retryCount + 1} after ${delay}ms (timeout)`);
 
         setTimeout(() => {
-          tmp34 = 0; // 重置路径索引
+          tmp34 = 0; // Reset path index
           fn2(retryCount + 1, null);
         }, delay);
         return;
@@ -1359,7 +1359,7 @@ function streamOpenAI(arg0, arg1, {
       console.error("  ❌ OpenAI request error: " + tmp12);
       fn("request error: " + (arg03.message || arg03.code || "unknown"));
 
-      // 网络错误：判断是否应该重试
+      // Network error: determine if retry should occur
       if (!hasReceivedData && shouldRetryOpenAIRequest(0, arg03, retryCount)) {
         const isTimeout = isTimeoutError(arg03);
         const delay = calculateRetryDelay(retryCount, 0, {}, isTimeout);
@@ -1368,7 +1368,7 @@ function streamOpenAI(arg0, arg1, {
         emitStreamStatus("retry", `OpenAI retry ${retryCount + 1} after ${delay}ms (${errorDesc})`);
 
         setTimeout(() => {
-          tmp34 = 0; // 重置路径索引
+          tmp34 = 0; // Reset path index
           fn2(retryCount + 1, arg03);
         }, delay);
         return;

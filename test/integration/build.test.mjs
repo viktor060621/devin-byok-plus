@@ -1,6 +1,6 @@
 /**
- * 构建流程测试
- * 验证 CSS、HTML、JS 构建产物的完整性
+ * Build process test
+ * Verify the integrity of CSS, HTML, and JS build artifacts
  */
 
 import { test } from 'node:test';
@@ -16,24 +16,24 @@ const __dirname = dirname(__filename);
 const projectRoot = join(__dirname, '../..');
 const require = createRequire(import.meta.url);
 
-test('构建产物完整性', async (t) => {
-  await t.test('dist/extension.js 应该存在', () => {
+test('Build Artifact Integrity', async (t) => {
+  await t.test('dist/extension.js should exist', () => {
     const distPath = join(projectRoot, 'dist/extension.js');
-    assert.ok(existsSync(distPath), 'dist/extension.js 应该存在');
+    assert.ok(existsSync(distPath), 'dist/extension.js should exist');
   });
 
-  await t.test('构建的 CSS 应该包含 Tailwind', () => {
+  await t.test('Built CSS should contain Tailwind', () => {
     const distCssPath = join(projectRoot, 'resources/webviews/sidebar.css');
     if (existsSync(distCssPath)) {
       const css = readFileSync(distCssPath, 'utf-8');
-      // Tailwind 构建后会生成很多 utility classes
-      assert.ok(css.length > 10000, 'Tailwind 构建后的 CSS 应该很大（> 10KB）');
+      // Tailwind will generate many utility classes after building
+      assert.ok(css.length > 10000, 'Tailwind built CSS should be large (> 10KB)');
     }
   });
 });
 
-test('源文件结构', async (t) => {
-  await t.test('关键源文件应该存在', () => {
+test('Source File Structure', async (t) => {
+  await t.test('Key source files should exist', () => {
     const files = [
       'src/views/sidebarTemplate.js',
       'src/views/styles/sidebar.css',
@@ -43,11 +43,11 @@ test('源文件结构', async (t) => {
 
     files.forEach(file => {
       const filePath = join(projectRoot, file);
-      assert.ok(existsSync(filePath), `${file} 应该存在`);
+      assert.ok(existsSync(filePath), `${file} should exist`);
     });
   });
 
-  await t.test('备份文件应该不存在', () => {
+  await t.test('Backup files should not exist', () => {
     const backupFiles = [
       'src/providers/sidebarProvider.js.bak',
       'src/providers/sidebarProvider.js.bak2',
@@ -57,46 +57,46 @@ test('源文件结构', async (t) => {
 
     backupFiles.forEach(file => {
       const filePath = join(projectRoot, file);
-      assert.ok(!existsSync(filePath), `备份文件 ${file} 不应该存在`);
+      assert.ok(!existsSync(filePath), `Backup file ${file} should not exist`);
     });
   });
 });
 
-test('代码质量', async (t) => {
-  await t.test('sidebarTemplate.js 不应该有语法错误', () => {
+test('Code Quality', async (t) => {
+  await t.test('sidebarTemplate.js should not have syntax errors', () => {
     try {
       const templatePath = join(projectRoot, 'src/views/sidebarTemplate.js');
       require(templatePath);
-      assert.ok(true, 'sidebarTemplate.js 可以正常加载');
+      assert.ok(true, 'sidebarTemplate.js can be loaded normally');
     } catch (error) {
-      assert.fail(`sidebarTemplate.js 有语法错误: ${error.message}`);
+      assert.fail(`sidebarTemplate.js has syntax errors: ${error.message}`);
     }
   });
 
-  await t.test('sidebar.css 不应该有明显的语法错误', () => {
+  await t.test('sidebar.css should not have obvious syntax errors', () => {
     const cssPath = join(projectRoot, 'src/views/styles/sidebar.css');
     const css = readFileSync(cssPath, 'utf-8');
 
-    // 检查是否有未闭合的括号
+    // Check for unclosed braces
     const openBraces = (css.match(/{/g) || []).length;
     const closeBraces = (css.match(/}/g) || []).length;
-    assert.strictEqual(openBraces, closeBraces, 'CSS 括号应该匹配');
+    assert.strictEqual(openBraces, closeBraces, 'CSS braces should match');
   });
 });
 
-test('向后兼容性', async (t) => {
-  await t.test('sidebarProvider.js 应该能正常 require sidebarTemplate', () => {
+test('Backward Compatibility', async (t) => {
+  await t.test('sidebarProvider.js should be able to require sidebarTemplate normally', () => {
     const providerPath = join(projectRoot, 'src/providers/sidebarProvider.js');
     const providerCode = readFileSync(providerPath, 'utf-8');
 
     assert.ok(
       providerCode.includes('sidebarTemplate') || providerCode.includes('./views/sidebarTemplate'),
-      'sidebarProvider 应该引入 sidebarTemplate'
+      'sidebarProvider should import sidebarTemplate'
     );
   });
 
-  await t.test('所有原有的 DOM id 应该保留', () => {
-    // 模块化后 HTML 分散在 templates/partials，需渲染后再校验
+  await t.test('All original DOM ids should be preserved', () => {
+    // After modularization, HTML is scattered in templates/partials, need to render before validation
     const { renderSidebarHtml } = require(join(projectRoot, 'src/views/sidebarTemplate.js'));
     const html = renderSidebarHtml({
       nonce: 'n', cspSource: 'c', scriptUri: 's.js', cssUri: 'c.css',
@@ -104,10 +104,10 @@ test('向后兼容性', async (t) => {
       tmp2: {}, tmp8: '', tmp9: false, tmp10: 'n', tmp11: 'c', tmp12: 's.js', tmp12a: 't.css',
       tmp16: '#888', tmp17: '#888', tmp21: '#444',
       tmp25: '', tmp26: '', tmp27: '', tmp28: '', tmp29: '', tmp30: '', tmp31: '', tmp32: '',
-      tmp3: '', tmp4: '', tmp5: false, tmp6: '', tmp34: 'badge-warning', tmp35: '未安装', tmp36: '等待日志...'
+      tmp3: '', tmp4: '', tmp5: false, tmp6: '', tmp34: 'badge-warning', tmp35: 'Not Installed', tmp36: 'Waiting for logs...'
     });
 
-    // 基线核心 id
+    // Baseline core ids
     const baselineIds = [
       'tutorialBody', 'mainPanel', 'environmentCheckResult',
       'proxyActionState', 'configActionState', 'patchActionState',
@@ -123,14 +123,14 @@ test('向后兼容性', async (t) => {
     baselineIds.forEach(id => {
       assert.ok(
         html.includes(`id="${id}"`),
-        `应该包含基线 id: ${id}`
+        `Should contain baseline id: ${id}`
       );
     });
   });
 });
-
-test('功能完整性验证', async (t) => {
-  await t.test('所有新增功能的 action 应该定义', () => {
+,
+test('Feature completeness verification', async (t) => {
+  await t.test('All new feature actions should be defined', () => {
     const sidebarPath = join(projectRoot, 'resources/webviews/sidebar.js');
     const sidebarCode = readFileSync(sidebarPath, 'utf-8');
 
@@ -143,35 +143,35 @@ test('功能完整性验证', async (t) => {
     newActions.forEach(action => {
       assert.ok(
         sidebarCode.includes(`"${action}"`) || sidebarCode.includes(`'${action}'`),
-        `sidebar.js 应该处理 ${action} action`
+        `sidebar.js should handle ${action} action`
       );
     });
   });
 
-  await t.test('日志暂停功能应该正确实现', () => {
+  await t.test('Log pause feature should be correctly implemented', () => {
     const sidebarPath = join(projectRoot, 'resources/webviews/sidebar.js');
     const sidebarCode = readFileSync(sidebarPath, 'utf-8');
 
-    // 检查是否在日志追加时检查暂停状态
+    // Check if pause status is checked when appending logs
     assert.ok(
       sidebarCode.includes('paused'),
-      '应该检查日志暂停状态'
+      'Should check log pause status'
     );
   });
 });
 
-test('模块化模板结构', async (t) => {
-  await t.test('templates 主文件与加载器应该存在', () => {
-    assert.ok(existsSync(join(projectRoot, 'src/views/templates/sidebar.html')), 'sidebar.html 应该存在');
-    assert.ok(existsSync(join(projectRoot, 'src/views/templates/index.js')), '模板加载器 index.js 应该存在');
+test('Modular template structure', async (t) => {
+  await t.test('Templates main file and loader should exist', () => {
+    assert.ok(existsSync(join(projectRoot, 'src/views/templates/sidebar.html')), 'sidebar.html should exist');
+    assert.ok(existsSync(join(projectRoot, 'src/views/templates/index.js')), 'Template loader index.js should exist');
   });
 
-  await t.test('所有 partials 片段应该存在', () => {
+  await t.test('All partial fragments should exist', () => {
     const partials = ['tutorial.html', 'config-tab.html', 'system-tab.html', 'control-tab.html'];
     partials.forEach(p => {
       assert.ok(
         existsSync(join(projectRoot, 'src/views/templates/partials', p)),
-        `partial ${p} 应该存在`
+        `partial ${p} should exist`
       );
     });
   });

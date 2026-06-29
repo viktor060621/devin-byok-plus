@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert';
 
 test('placeholder test - project structure', () => {
-  // 基础占位测试，确保测试框架正常工作
+  // Basic placeholder test to ensure the test framework is working correctly
   assert.ok(true, 'Test framework is working');
 });
 

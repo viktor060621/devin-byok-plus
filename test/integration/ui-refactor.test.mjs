@@ -1,6 +1,6 @@
 /**
- * UI 重构功能集成测试
- * 测试新增的 UI 功能是否正常工作
+ * UI Refactor Integration Tests
+ * Tests whether the newly added UI features are working correctly
  */
 
 import { test } from 'node:test';
@@ -15,7 +15,7 @@ const __dirname = dirname(__filename);
 const projectRoot = join(__dirname, '../..');
 const require = createRequire(import.meta.url);
 
-// 渲染侧栏 HTML（模块化后 HTML 在 templates/partials，需渲染后校验）
+// Render sidebar HTML (after modularization, HTML is in templates/partials, needs rendering for validation)
 function renderHtml() {
   const { renderSidebarHtml } = require(join(projectRoot, 'src/views/sidebarTemplate.js'));
   return renderSidebarHtml({
@@ -24,18 +24,18 @@ function renderHtml() {
     tmp2: {}, tmp8: '', tmp9: false, tmp10: 'n', tmp11: 'c', tmp12: 's.js', tmp12a: 't.css',
     tmp16: '#888', tmp17: '#888', tmp21: '#444',
     tmp25: '', tmp26: '', tmp27: '', tmp28: '', tmp29: '', tmp30: '', tmp31: '', tmp32: '',
-    tmp3: '', tmp4: '', tmp5: false, tmp6: '', tmp34: 'badge-warning', tmp35: '未安装', tmp36: '等待日志...'
+    tmp3: '', tmp4: '', tmp5: false, tmp6: '', tmp34: 'badge-warning', tmp35: 'Not Installed', tmp36: 'Waiting for logs...'
   });
 }
 
-test('CSS 文件完整性', async (t) => {
-  await t.test('sidebar.css 应该存在', () => {
+test('CSS File Integrity', async (t) => {
+  await t.test('sidebar.css should exist', () => {
     const cssPath = join(projectRoot, 'src/views/styles/sidebar.css');
     const css = readFileSync(cssPath, 'utf-8');
-    assert.ok(css.length > 0, 'CSS 文件应该有内容');
+    assert.ok(css.length > 0, 'CSS file should have content');
   });
 
-  await t.test('应该包含关键 CSS 类', () => {
+  await t.test('Should contain critical CSS classes', () => {
     const cssPath = join(projectRoot, 'src/views/styles/sidebar.css');
     const css = readFileSync(cssPath, 'utf-8');
 
@@ -48,198 +48,198 @@ test('CSS 文件完整性', async (t) => {
     ];
 
     criticalClasses.forEach(className => {
-      assert.ok(css.includes(className), `CSS 应该包含 ${className}`);
+      assert.ok(css.includes(className), `CSS should contain ${className}`);
     });
   });
 
-  await t.test('应该包含 Tailwind 指令', () => {
+  await t.test('Should contain Tailwind directives', () => {
     const cssPath = join(projectRoot, 'src/views/styles/sidebar.css');
     const css = readFileSync(cssPath, 'utf-8');
 
-    assert.ok(css.includes('@tailwind base'), '应该包含 @tailwind base');
-    assert.ok(css.includes('@tailwind components'), '应该包含 @tailwind components');
-    assert.ok(css.includes('@tailwind utilities'), '应该包含 @tailwind utilities');
+    assert.ok(css.includes('@tailwind base'), 'Should contain @tailwind base');
+    assert.ok(css.includes('@tailwind components'), 'Should contain @tailwind components');
+    assert.ok(css.includes('@tailwind utilities'), 'Should contain @tailwind utilities');
+  });
+});
+,
+test('Tailwind configuration', async (t) => {
+  await t.test('tailwind.config.js should exist', () => {
+    const configPath = join(projectRoot, 'tailwind.config.js');
+    const config = readFileSync(configPath, 'utf-8');
+    assert.ok(config.length > 0, 'Tailwind config should have content');
+  });
+
+  await t.test('Should configure correct content paths', () => {
+    const configPath = join(projectRoot, 'tailwind.config.js');
+    const config = readFileSync(configPath, 'utf-8');
+    // After modularization, templates include .html; content should cover js and html under views
+    assert.ok(config.includes('src/views/**/*.{js,html}'), 'Should scan js and html under views');
+    assert.ok(config.includes('resources/webviews/**/*.js'), 'Should include webviews directory');
   });
 });
 
-test('Tailwind 配置', async (t) => {
-  await t.test('tailwind.config.js 应该存在', () => {
-    const configPath = join(projectRoot, 'tailwind.config.js');
-    const config = readFileSync(configPath, 'utf-8');
-    assert.ok(config.length > 0, 'Tailwind 配置应该有内容');
-  });
-
-  await t.test('应该配置正确的内容路径', () => {
-    const configPath = join(projectRoot, 'tailwind.config.js');
-    const config = readFileSync(configPath, 'utf-8');
-    // 模块化后模板含 .html，content 应覆盖 views 下 js 与 html
-    assert.ok(config.includes('src/views/**/*.{js,html}'), '应该扫描 views 下 js 与 html');
-    assert.ok(config.includes('resources/webviews/**/*.js'), '应该包含 webviews 目录');
-  });
-});
-
-test('sidebarTemplate.js 模块导出', async (t) => {
-  await t.test('应该导出 renderSidebarHtml 函数', async () => {
+test('sidebarTemplate.js module exports', async (t) => {
+  await t.test('Should export renderSidebarHtml function', async () => {
     const templatePath = join(projectRoot, 'src/views/sidebarTemplate.js');
     const templateCode = readFileSync(templatePath, 'utf-8');
 
-    assert.ok(templateCode.includes('renderSidebarHtml'), '应该定义 renderSidebarHtml 函数');
-    assert.ok(templateCode.includes('module.exports'), '应该导出函数');
-    assert.ok(templateCode.includes('renderSidebarHtml'), '应该导出 renderSidebarHtml');
+    assert.ok(templateCode.includes('renderSidebarHtml'), 'Should define renderSidebarHtml function');
+    assert.ok(templateCode.includes('module.exports'), 'Should export function');
+    assert.ok(templateCode.includes('renderSidebarHtml'), 'Should export renderSidebarHtml');
   });
 
-  await t.test('应该引入必要的依赖', async () => {
+  await t.test('Should import required dependencies', async () => {
     const templatePath = join(projectRoot, 'src/views/sidebarTemplate.js');
     const templateCode = readFileSync(templatePath, 'utf-8');
 
-    assert.ok(templateCode.includes('sidebarHtml'), '应该引入 sidebarHtml 模块');
-    assert.ok(templateCode.includes('thinkingEffort'), '应该引入 thinkingEffort 模块');
+    assert.ok(templateCode.includes('sidebarHtml'), 'Should import sidebarHtml module');
+    assert.ok(templateCode.includes('thinkingEffort'), 'Should import thinkingEffort module');
   });
 });
 
-test('sidebar.js 事件处理', async (t) => {
-  await t.test('应该包含 saveConfig 处理', () => {
+test('sidebar.js event handling', async (t) => {
+  await t.test('Should contain saveConfig handler', () => {
     const sidebarPath = join(projectRoot, 'resources/webviews/sidebar.js');
     const sidebarCode = readFileSync(sidebarPath, 'utf-8');
-    assert.ok(sidebarCode.includes('saveConfig'), '应该有 saveConfig 处理');
+    assert.ok(sidebarCode.includes('saveConfig'), 'Should have saveConfig handler');
   });
 
-  await t.test('应该包含 clearLogs 处理', () => {
+  await t.test('Should contain clearLogs handler', () => {
     const sidebarPath = join(projectRoot, 'resources/webviews/sidebar.js');
     const sidebarCode = readFileSync(sidebarPath, 'utf-8');
-    assert.ok(sidebarCode.includes('clearLogs'), '应该有 clearLogs 处理');
+    assert.ok(sidebarCode.includes('clearLogs'), 'Should have clearLogs handler');
   });
 
-  await t.test('应该包含 toggleLogPause 处理', () => {
+  await t.test('Should contain toggleLogPause handler', () => {
     const sidebarPath = join(projectRoot, 'resources/webviews/sidebar.js');
     const sidebarCode = readFileSync(sidebarPath, 'utf-8');
-    assert.ok(sidebarCode.includes('toggleLogPause'), '应该有 toggleLogPause 处理');
+    assert.ok(sidebarCode.includes('toggleLogPause'), 'Should have toggleLogPause handler');
   });
 
-  await t.test('应该检查日志暂停状态', () => {
+  await t.test('Should check log pause status', () => {
     const sidebarPath = join(projectRoot, 'resources/webviews/sidebar.js');
     const sidebarCode = readFileSync(sidebarPath, 'utf-8');
-    assert.ok(sidebarCode.includes('paused'), '应该检查暂停状态');
+    assert.ok(sidebarCode.includes('paused'), 'Should check pause status');
   });
 });
 
-test('Tab 顺序配置', async (t) => {
-  await t.test('默认 tab 应该是 tab-config', () => {
+test('Tab order configuration', async (t) => {
+  await t.test('Default tab should be tab-config', () => {
     const sidebarPath = join(projectRoot, 'resources/webviews/sidebar.js');
     const sidebarCode = readFileSync(sidebarPath, 'utf-8');
-    // 需求：配置优先，默认进入配置连接页
-    assert.ok(sidebarCode.includes('"tab-config"'), '默认 tab 应该是 tab-config');
+    // Requirement: config first, default to config connection page
+    assert.ok(sidebarCode.includes('"tab-config"'), 'Default tab should be tab-config');
   });
 
-  await t.test('快捷键应该映射到正确的 tab', () => {
+  await t.test('Shortcuts should map to the correct tab', () => {
     const sidebarPath = join(projectRoot, 'resources/webviews/sidebar.js');
     const sidebarCode = readFileSync(sidebarPath, 'utf-8');
     // Cmd+1 → tab-config, Cmd+2 → tab-system, Cmd+3 → tab-control
-    assert.ok(sidebarCode.includes('tab-config') && sidebarCode.includes('tab-system') && sidebarCode.includes('tab-control'), '快捷键应该映射到所有 tab');
+    assert.ok(sidebarCode.includes('tab-config') && sidebarCode.includes('tab-system') && sidebarCode.includes('tab-control'), 'Shortcuts should map to all tabs');
   });
 });
 
-test('HTML 模板标签顺序', async (t) => {
+test('HTML template tab order', async (t) => {
   const html = renderHtml();
 
-  await t.test('配置连接应该是第一个 tab', () => {
+  await t.test('Config connection should be the first tab', () => {
     const configTabIndex = html.indexOf('data-tab="tab-config"');
     const systemTabIndex = html.indexOf('data-tab="tab-system"');
     const controlTabIndex = html.indexOf('data-tab="tab-control"');
 
-    assert.ok(configTabIndex > 0, '应该有配置连接 tab');
-    assert.ok(configTabIndex < systemTabIndex, '配置连接应该在系统补丁之前');
-    assert.ok(systemTabIndex < controlTabIndex, '系统补丁应该在控制状态之前');
+    assert.ok(configTabIndex > 0, 'Should have config connection tab');
+    assert.ok(configTabIndex < systemTabIndex, 'Config connection should be before system patches');
+    assert.ok(systemTabIndex < controlTabIndex, 'System patches should be before control status');
   });
 
-  await t.test('配置连接 tab 应该有 active 类', () => {
+  await t.test('Config connection tab should have active class', () => {
     const configTabMatch = html.match(/data-tab="tab-config"[^>]*>/);
-    assert.ok(configTabMatch, '应该找到配置连接 tab');
+    assert.ok(configTabMatch, 'Should find config connection tab');
     const buttonTag = html.substring(
       html.lastIndexOf('<button', configTabMatch.index),
       configTabMatch.index + configTabMatch[0].length
     );
-    assert.ok(buttonTag.includes('active'), '配置连接 tab 应该有 active 类');
+    assert.ok(buttonTag.includes('active'), 'Config connection tab should have active class');
   });
 });
 
-test('使用教程默认展开', async (t) => {
+test('Usage tutorial expanded by default', async (t) => {
   const html = renderHtml();
 
-  await t.test('使用教程应该有图标', () => {
-    assert.ok(html.includes('📖 使用教程'), '应该有书本图标');
+  await t.test('Usage tutorial should have icon', () => {
+    assert.ok(html.includes('📖 Usage Tutorial'), 'Should have book icon');
   });
 
-  await t.test('使用教程应该没有 collapsed 类', () => {
+  await t.test('Usage tutorial should not have collapsed class', () => {
     const tutorialToggle = html.match(/data-ws-toggle="tutorialBody"[^>]*>/);
-    assert.ok(tutorialToggle, '应该找到使用教程切换按钮');
+    assert.ok(tutorialToggle, 'Should find usage tutorial toggle button');
     const toggleSpan = html.substring(
       html.lastIndexOf('<span', tutorialToggle.index),
       tutorialToggle.index + tutorialToggle[0].length
     );
-    assert.ok(!toggleSpan.includes('collapsed'), '使用教程不应该有 collapsed 类');
+    assert.ok(!toggleSpan.includes('collapsed'), 'Usage tutorial should not have collapsed class');
   });
 
-  await t.test('tutorialBody 应该没有 hidden 类', () => {
+  await t.test('tutorialBody should not have hidden class', () => {
     const tutorialBodyMatch = html.match(/id="tutorialBody"[^>]*>/);
-    assert.ok(tutorialBodyMatch, '应该找到 tutorialBody');
+    assert.ok(tutorialBodyMatch, 'Should find tutorialBody');
     const bodyDiv = html.substring(
       html.lastIndexOf('<div', tutorialBodyMatch.index),
       tutorialBodyMatch.index + tutorialBodyMatch[0].length
     );
-    assert.ok(!bodyDiv.includes('hidden'), 'tutorialBody 不应该有 hidden 类');
+    assert.ok(!bodyDiv.includes('hidden'), 'tutorialBody should not have hidden class');
   });
 });
 
-test('高级路由配置可见性', async (t) => {
+test('Advanced routing config visibility', async (t) => {
   const html = renderHtml();
 
-  await t.test('应该有高级路由配置折叠区域', () => {
-    assert.ok(html.includes('高级路由配置'), '应该有高级路由标题');
-    assert.ok(html.includes('advancedRouteBody'), '应该有折叠区域 id');
+  await t.test('Should have advanced routing collapsible area', () => {
+    assert.ok(html.includes('Advanced Routing Config'), 'Should have advanced routing title');
+    assert.ok(html.includes('advancedRouteBody'), 'Should have collapsible area id');
   });
 
-  await t.test('应该有 4 个配置项', () => {
-    assert.ok(html.includes('cfgAnthropicPath'), '应该有 Anthropic 路径');
-    assert.ok(html.includes('cfgOpenaiPath'), '应该有 OpenAI 路径');
-    assert.ok(html.includes('cfgMaxTokens'), '应该有最大 Token');
-    assert.ok(html.includes('cfgCompletionTimeoutMs'), '应该有超时配置');
+  await t.test('Should have 4 config items', () => {
+    assert.ok(html.includes('cfgAnthropicPath'), 'Should have Anthropic path');
+    assert.ok(html.includes('cfgOpenaiPath'), 'Should have OpenAI path');
+    assert.ok(html.includes('cfgMaxTokens'), 'Should have max Token');
+    assert.ok(html.includes('cfgCompletionTimeoutMs'), 'Should have timeout config');
   });
 
-  await t.test('配置项应该是 input 而不是 hidden', () => {
+  await t.test('Config items should be input not hidden', () => {
     const anthropicMatch = html.match(/id="cfgAnthropicPath"[^>]*>/);
-    assert.ok(anthropicMatch, '应该找到 cfgAnthropicPath');
+    assert.ok(anthropicMatch, 'Should find cfgAnthropicPath');
     const inputTag = html.substring(
       html.lastIndexOf('<input', anthropicMatch.index),
       anthropicMatch.index + anthropicMatch[0].length
     );
-    assert.ok(inputTag.includes('type="text"'), 'cfgAnthropicPath 应该是 text input');
+    assert.ok(inputTag.includes('type="text"'), 'cfgAnthropicPath should be text input');
   });
 });
 
-test('日志功能完整性', async (t) => {
+test('Log feature completeness', async (t) => {
   const html = renderHtml();
 
-  await t.test('日志应该在控制状态 tab', () => {
+  await t.test('Log should be in control status tab', () => {
     const controlTabStart = html.indexOf('id="tab-control"');
     const logBoxIndex = html.indexOf('id="logBox"');
-    assert.ok(controlTabStart > 0, '应该有控制状态 tab');
-    assert.ok(logBoxIndex > controlTabStart, '日志应该在控制状态 tab 内');
+    assert.ok(controlTabStart > 0, 'Should have control status tab');
+    assert.ok(logBoxIndex > controlTabStart, 'Log should be inside control status tab');
   });
 
-  await t.test('日志高度应该是 300px', () => {
+  await t.test('Log height should be 300px', () => {
     const logBoxMatch = html.match(/id="logBox"[^>]*>/);
-    assert.ok(logBoxMatch, '应该找到 logBox');
+    assert.ok(logBoxMatch, 'Should find logBox');
     const logDiv = html.substring(
       html.lastIndexOf('<div', logBoxMatch.index),
       logBoxMatch.index + logBoxMatch[0].length
     );
-    assert.ok(logDiv.includes('300px'), '日志高度应该是 300px');
+    assert.ok(logDiv.includes('300px'), 'Log height should be 300px');
   });
 
-  await t.test('应该有日志控制按钮', () => {
-    assert.ok(html.includes('data-ws-action="clearLogs"'), '应该有清空按钮');
-    assert.ok(html.includes('data-ws-action="toggleLogPause"'), '应该有暂停按钮');
-    assert.ok(html.includes('data-ws-action="copyLogs"'), '应该有复制按钮');
+  await t.test('Should have log control buttons', () => {
+    assert.ok(html.includes('data-ws-action="clearLogs"'), 'Should have clear button');
+    assert.ok(html.includes('data-ws-action="toggleLogPause"'), 'Should have pause button');
+    assert.ok(html.includes('data-ws-action="copyLogs"'), 'Should have copy button');
   });
 });

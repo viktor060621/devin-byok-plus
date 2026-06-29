@@ -1,11 +1,11 @@
 'use strict';
 
 /**
- * 诊断原语：探测响应分类器 + 诊断模型路由解析 + 无状态分析/文本处理
+ * Diagnostic primitives: probe response classifier + diagnostic model route resolution + stateless analysis/text processing
  *
- * 从 sidebarProvider.js 抽离的纯函数（字符串分析 + 常量查表 + 文件读取，无 this 实例状态）。
- * 重 I/O 编排（checkManagedEnvironment / createDiagnosticReport 等）仍保留在 Provider。
- * 实现逐字保留，保证行为不变。
+ * Pure functions extracted from sidebarProvider.js (string analysis + constant table lookup + file reading, no this instance state).
+ * Heavy I/O orchestration (checkManagedEnvironment / createDiagnosticReport etc.) remains in the Provider.
+ * Implementation preserved line by line to ensure behavior remains unchanged.
  */
 
 const fs = require('fs');
@@ -46,12 +46,12 @@ const DIAGNOSTIC_MODEL_MAP = {
 };
 
 /**
- * 解析探测响应体，提取错误类型/消息摘要
+ * Parse probe response body, extract error type/message summary
  */
 function classifyProbeBody(body) {
   const s = String(body || '').trim();
   if (!s) {
-    return '无响应体';
+    return 'No response body';
   }
   const dataLine = s
     .split(/\r?\n/)
@@ -72,34 +72,34 @@ function classifyProbeBody(body) {
 }
 
 /**
- * 将 HTTP 状态码归类为诊断说明
+ * Classify HTTP status code as diagnostic description
  */
 function classifyProbeHttpStatus(status, body) {
   const code = status || 0;
   const detail = classifyProbeBody(body);
   if (code === 400) {
-    return 'HTTP 400 请求格式/模型参数错误：' + detail;
+    return 'HTTP 400 Request format/model parameter error: ' + detail;
   }
   if (code === 401) {
-    return 'HTTP 401 鉴权失败，API Key 无效或已过期：' + detail;
+    return 'HTTP 401 Authentication failed, API Key invalid or expired: ' + detail;
   }
   if (code === 403 || code === 404) {
-    return 'HTTP ' + code + ' 模型无权限、不可用或不存在：' + detail;
+    return 'HTTP ' + code + ' Model no permission, unavailable or does not exist: ' + detail;
   }
   if (code === 408 || code === 504) {
-    return 'HTTP ' + code + ' 上游超时：' + detail;
+    return 'HTTP ' + code + ' Upstream timeout: ' + detail;
   }
   if (code === 429) {
-    return 'HTTP 429 额度/限流/并发限制：' + detail;
+    return 'HTTP 429 Quota/Rate limit/Concurrency limit: ' + detail;
   }
   if (code >= 500) {
-    return 'HTTP ' + code + ' 上游服务错误：' + detail;
+    return 'HTTP ' + code + ' Upstream service error: ' + detail;
   }
   return 'HTTP ' + code + ': ' + detail;
 }
 
 /**
- * 识别 HTTP 200 下的 SSE 错误事件
+ * Identify SSE error events under HTTP 200
  */
 function classifyProbeSseError(text) {
   if (!/event:\s*error|data:\s*\{[^\n]*(error|message)/i.test(text)) {
@@ -107,34 +107,34 @@ function classifyProbeSseError(text) {
   }
   const detail = classifyProbeBody(text);
   if (/auth|api.?key|unauthor|invalid.?key/i.test(detail)) {
-    return 'HTTP 200 SSE 错误：鉴权失败：' + detail;
+    return 'HTTP 200 SSE Error: Authentication failed: ' + detail;
   }
   if (/permission|not.?found|model|access/i.test(detail)) {
-    return 'HTTP 200 SSE 错误：模型权限/模型不存在：' + detail;
+    return 'HTTP 200 SSE Error: Model permission/Model does not exist: ' + detail;
   }
   if (/rate|quota|credit|limit|insufficient/i.test(detail)) {
-    return 'HTTP 200 SSE 错误：额度/限流：' + detail;
+    return 'HTTP 200 SSE Error: Quota/Rate limit: ' + detail;
   }
-  return 'HTTP 200 SSE 错误：' + detail;
+  return 'HTTP 200 SSE Error: ' + detail;
 }
 
 /**
- * 归类网络层错误
+ * Classify network layer errors
  */
 function classifyProbeNetworkError(err) {
   const code = String(err.code || '').toUpperCase();
   const msg = err.message || String(err);
   if (['ENOTFOUND', 'EAI_AGAIN'].includes(code)) {
-    return 'DNS 解析失败：' + msg;
+    return 'DNS resolution failed: ' + msg;
   }
   if (['ECONNREFUSED', 'ECONNRESET', 'EPIPE'].includes(code)) {
-    return '连接失败/被重置：' + msg;
+    return 'Connection failed/reset: ' + msg;
   }
   if (['ETIMEDOUT', 'ESOCKETTIMEDOUT'].includes(code)) {
-    return '网络连接超时：' + msg;
+    return 'Network connection timeout: ' + msg;
   }
   if (/certificate|tls|ssl|self signed|unable to verify/i.test(msg)) {
-    return 'TLS/证书错误：' + msg;
+    return 'TLS/Certificate error: ' + msg;
   }
   if (code) {
     return code + ': ' + msg;
@@ -143,7 +143,7 @@ function classifyProbeNetworkError(err) {
 }
 
 /**
- * 去除模型名的 -thinking 后缀
+ * Remove -thinking suffix from model name
  */
 function stripDiagnosticThinkingSuffix(model) {
   return String(model || '')
@@ -152,7 +152,7 @@ function stripDiagnosticThinkingSuffix(model) {
 }
 
 /**
- * 判断是否为诊断用 OpenAI 模型
+ * Determine if it is an OpenAI model for diagnostics
  */
 function isDiagnosticOpenAIModel(model) {
   const base = stripDiagnosticThinkingSuffix(model);
@@ -160,7 +160,7 @@ function isDiagnosticOpenAIModel(model) {
 }
 
 /**
- * 解析诊断模型路由：将请求模型映射到上游模型与 provider
+ * Resolve diagnostic model route: map requested model to upstream model and provider
  */
 function resolveDiagnosticModelRoute(requested, config) {
   const req = String(requested || '').trim();
@@ -171,7 +171,7 @@ function resolveDiagnosticModelRoute(requested, config) {
       ? defaultModel
       : mapped || defaultModel || (req && !req.startsWith('MODEL_') ? req : '');
   const upstream = stripDiagnosticThinkingSuffix(resolved);
-  const provider = upstream ? (isDiagnosticOpenAIModel(upstream) ? 'OpenAI' : 'Anthropic') : '未解析';
+  const provider = upstream ? (isDiagnosticOpenAIModel(upstream) ? 'OpenAI' : 'Anthropic') : 'Unresolved';
   const serviceTier = req.endsWith('-priority') ? 'fast' : undefined;
   return {
     requested: req,
@@ -185,7 +185,7 @@ function resolveDiagnosticModelRoute(requested, config) {
 }
 
 /**
- * 检查模型最终路由（展示多个代表模型的解析结果）
+ * Check final model routing (display resolution results for multiple representative models)
  */
 function checkModelRoutingDiagnostic(config) {
   const defaultModel = String(config.DEFAULT_MODEL || '').trim();
@@ -216,14 +216,14 @@ function checkModelRoutingDiagnostic(config) {
       ]
         .filter(Boolean)
         .join(', ');
-      return r.requested + ' → ' + (r.upstream || '未解析') + (tags ? ' (' + tags + ')' : '');
+      return r.requested + ' → ' + (r.upstream || 'Unresolved') + (tags ? ' (' + tags + ')' : '');
     })
     .join('；');
   return envCheckItem(
     'model-routing',
-    '模型最终路由',
+    'Final Model Routing',
     defaultModel ? 'ok' : 'warning',
-    defaultModel ? 'DEFAULT_MODEL=' + defaultModel + '；' + summary : '未设置 DEFAULT_MODEL；' + summary,
+    defaultModel ? 'DEFAULT_MODEL=' + defaultModel + '; ' + summary : 'DEFAULT_MODEL not set; ' + summary,
     false
   );
 }
@@ -231,7 +231,7 @@ function checkModelRoutingDiagnostic(config) {
 // PLACEHOLDER_ANALYSIS2
 
 /**
- * 评估 Inline/Fast 首包超时风险
+ * Evaluate Inline/Fast first-packet timeout risk
  */
 function checkInlineFastTimeoutRisk(config) {
   const model = String(config.DEFAULT_MODEL || '').trim();
@@ -241,37 +241,37 @@ function checkInlineFastTimeoutRisk(config) {
   const maxTokens = Number.parseInt(String(config.MAX_TOKENS || '0'), 10);
   const risks = [];
   if (/opus/i.test(model)) {
-    risks.push('Opus 首包通常更慢');
+    risks.push('Opus first packet is usually slower');
   }
   if (/-thinking$/i.test(model) || (isOpenAI && config.OPENAI_THINKING_ENABLED === 'true')) {
-    risks.push('thinking 会增加首包等待');
+    risks.push('thinking will increase first packet wait');
   }
   if (isOpenAI && (effort === 'high' || effort === 'xhigh' || effort === 'max')) {
-    risks.push('推理强度 ' + effort);
+    risks.push('Reasoning effort ' + effort);
   }
   if (Number.isFinite(maxTokens) && maxTokens > 8192) {
     risks.push('MAX_TOKENS=' + maxTokens);
   }
   const timeout = Number.parseInt(String(config.COMPLETION_TIMEOUT_MS || '12000'), 10);
   if (Number.isFinite(timeout) && timeout < 10000) {
-    risks.push('补全超时 ' + timeout + 'ms 偏短');
+    risks.push('Completion timeout ' + timeout + 'ms is short');
   }
   if (!model) {
-    risks.push('未设置默认模型');
+    risks.push('Default model not set');
   }
   const detail =
     risks.length > 0
-      ? 'Inline/Fast 首包窗口较紧（当前补全超时约 ' +
+      ? 'Inline/Fast first packet window is tight (current completion timeout approx ' +
         (Number.isFinite(timeout) ? timeout : 12000) +
-        'ms）；风险：' +
-        risks.join('、') +
-        '。如频繁空返回，优先降低模型/Token' +
-        (isOpenAI ? '/推理强度' : '') +
-        ' 或改用普通 Chat。'
-      : '当前默认模型未命中明显慢首包风险；Inline/Fast 仍受上游首包延迟影响。';
+        'ms); Risks: ' +
+        risks.join(', ') +
+        '. If empty returns are frequent, prioritize reducing model/Token' +
+        (isOpenAI ? '/reasoning intensity' : '') +
+        ' or switch to regular Chat.'
+      : 'Current default model has no obvious slow first packet risk; Inline/Fast is still affected by upstream first packet latency.';
   return envCheckItem(
     'inline-fast-timeout',
-    'Inline/Fast 超时风险',
+    'Inline/Fast Timeout Risk',
     risks.length > 0 ? 'warning' : 'ok',
     detail,
     false
@@ -279,7 +279,7 @@ function checkInlineFastTimeoutRisk(config) {
 }
 
 /**
- * 脱敏诊断文本中的密钥/令牌
+ * Sanitize keys/tokens in diagnostic text
  */
 function sanitizeDiagnosticText(text) {
   return String(text || '')
@@ -291,7 +291,7 @@ function sanitizeDiagnosticText(text) {
 }
 
 /**
- * 脱敏环境配置对象（按键名识别敏感字段）
+ * Sanitize environment configuration object (identify sensitive fields by key name)
  */
 function sanitizeEnvConfig(config) {
   const out = {};
@@ -302,7 +302,7 @@ function sanitizeEnvConfig(config) {
 }
 
 /**
- * 安全读取 JSON 对象文件（失败/非对象返回 undefined）
+ * Safely read JSON object file (returns undefined on failure/non-object)
  */
 function readJsonObject(filePath) {
   if (!fs.existsSync(filePath)) {

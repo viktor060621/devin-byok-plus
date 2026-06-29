@@ -170,8 +170,8 @@ export function getActiveMonitorTarget() {
   return activeMonitorTargetId;
 }
 export function emitToolCall(arg0, arg1, arg2, tmp3 = null) {
-  // 增大截断限制以支持大参数的 tool call（如包含大量数据的 heredoc）
-  const MAX_ARGS_LENGTH = 50000; // 从 2000 提升到 50000 字符
+  // Increase truncation limit to support tool calls with large parameters (e.g., heredocs containing large amounts of data)
+  const MAX_ARGS_LENGTH = 50000; // Increased from 2000 to 50000 characters
   broadcast({
     type: "tool_call",
     ts: Date.now(),
@@ -182,8 +182,8 @@ export function emitToolCall(arg0, arg1, arg2, tmp3 = null) {
   });
 }
 export function emitToolResult(arg0, arg1, arg2) {
-  // 增大截断限制以支持大结果的 tool result
-  const MAX_RESULT_LENGTH = 50000; // 从 2000 提升到 50000 字符
+  // Increase truncation limit to support tool results with large results
+  const MAX_RESULT_LENGTH = 50000; // Increased from 2000 to 50000 characters
   broadcast({
     type: "tool_result",
     ts: Date.now(),

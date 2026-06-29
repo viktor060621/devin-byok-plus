@@ -6,12 +6,12 @@ module.exports = {
   ],
   darkMode: 'class',
   corePlugins: {
-    preflight: false, // 关闭 reset，避免覆盖 VS Code webview 基础样式
+    preflight: false, // Disable reset to avoid overriding VS Code webview base styles
   },
   theme: {
     extend: {
       colors: {
-        // VS Code 主题变量映射（确保跟随用户主题）
+        // VS Code theme variable mapping (ensure it follows the user theme)
         vsfg: 'var(--vscode-foreground)',
         vsbg: 'var(--vscode-sideBar-background, var(--vscode-editor-background))',
         vsinput: 'var(--vscode-input-background, var(--vscode-editor-background))',
@@ -24,7 +24,7 @@ module.exports = {
         vsbtn: 'var(--vscode-button-background)',
         vsbtnhover: 'var(--vscode-button-hoverBackground)',
 
-        // 语义状态色（固定值，与现状保持一致）
+        // Semantic status colors (fixed values, consistent with current status)
         primary: {
           DEFAULT: '#0d9488',
           hover: '#0f766e',

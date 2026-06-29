@@ -43,7 +43,7 @@ function searchDuckDuckGo(arg0, tmp1 = 8, retryCount = 0) {
     tmp3.on("error", error => {
       console.error("  ❌ DDG request error: " + error.message);
 
-      // 判断是否应该重试
+      // Determine if retry is needed
       if (shouldRetryWebSearchRequest(0, error, retryCount)) {
         retryWebSearchRequest(arg0, tmp1, retryCount, 0, error, fn, fn2);
       } else {
@@ -55,7 +55,7 @@ function searchDuckDuckGo(arg0, tmp1 = 8, retryCount = 0) {
       tmp3.destroy();
       console.warn("  ❌ DDG timeout after 10000ms");
 
-      // 超时错误：判断是否应该重试
+      // Timeout error: determine if retry is needed
       const timeoutError = { code: "ETIMEDOUT", timeout: true };
       if (shouldRetryWebSearchRequest(0, timeoutError, retryCount)) {
         retryWebSearchRequest(arg0, tmp1, retryCount, 0, timeoutError, fn, fn2);
@@ -68,20 +68,20 @@ function searchDuckDuckGo(arg0, tmp1 = 8, retryCount = 0) {
   });
 }
 
-// 判断是否应该重试 Web Search 请求
+// Determine if Web Search request should be retried
 function shouldRetryWebSearchRequest(statusCode, error, retryCount) {
-  const MAX_RETRIES = parseInt(process.env.MAX_WEBSEARCH_RETRIES || "1", 10); // Web Search 只重试 1 次
+  const MAX_RETRIES = parseInt(process.env.MAX_WEBSEARCH_RETRIES || "1", 10); // Web Search only retries 1 time
 
-  // 超过最大重试次数
+  // Exceeded maximum retry count
   if (retryCount >= MAX_RETRIES) {
     return false;
   }
 
-  // 使用通用的重试判断逻辑
+  // Use common retry logic
   return isRetriableError(error, statusCode);
 }
 
-// 重试 Web Search 请求
+// Retry Web Search request
 function retryWebSearchRequest(arg0, tmp1, currentRetryCount, statusCode, error, resolve, reject) {
   const nextRetryCount = currentRetryCount + 1;
   const isTimeout = isTimeoutError(error);

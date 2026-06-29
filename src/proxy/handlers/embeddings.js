@@ -47,7 +47,7 @@ function callVoyageAPI(arg0, tmp1 = "document", retryCount = 0) {
             const errorMsg = tmp13.detail || tmp13.error?.message || "Unknown Voyage error";
             console.error("  ❌ Voyage API error: " + errorMsg);
 
-            // 判断是否应该重试
+            // Determine if retry is needed
             if (shouldRetryVoyageRequest(arg02.statusCode, null, retryCount)) {
               retryVoyageRequest(arg0, tmp1, retryCount, arg02.statusCode, null, fn, fn2);
             } else {
@@ -64,7 +64,7 @@ function callVoyageAPI(arg0, tmp1 = "document", retryCount = 0) {
     tmp4.on("error", error => {
       console.error("  ❌ Voyage request error: " + error.message);
 
-      // 判断是否应该重试
+      // Determine if retry is needed
       if (shouldRetryVoyageRequest(0, error, retryCount)) {
         retryVoyageRequest(arg0, tmp1, retryCount, 0, error, fn, fn2);
       } else {
@@ -76,7 +76,7 @@ function callVoyageAPI(arg0, tmp1 = "document", retryCount = 0) {
       console.warn("  ❌ Voyage timeout after 30000ms");
       tmp4.destroy();
 
-      // 超时错误：判断是否应该重试
+      // Timeout error: determine if retry is needed
       const timeoutError = { code: "ETIMEDOUT", timeout: true };
       if (shouldRetryVoyageRequest(0, timeoutError, retryCount)) {
         retryVoyageRequest(arg0, tmp1, retryCount, 0, timeoutError, fn, fn2);
@@ -89,20 +89,20 @@ function callVoyageAPI(arg0, tmp1 = "document", retryCount = 0) {
   });
 }
 
-// 判断是否应该重试 Voyage 请求
+// Determine if Voyage request should be retried
 function shouldRetryVoyageRequest(statusCode, error, retryCount) {
   const MAX_RETRIES = parseInt(process.env.MAX_EMBEDDINGS_RETRIES || "2", 10);
 
-  // 超过最大重试次数
+  // Exceeded maximum retry count
   if (retryCount >= MAX_RETRIES) {
     return false;
   }
 
-  // 使用通用的重试判断逻辑
+  // Use common retry logic
   return isRetriableError(error, statusCode);
 }
 
-// 重试 Voyage 请求
+// Retry Voyage request
 function retryVoyageRequest(arg0, tmp1, currentRetryCount, statusCode, error, resolve, reject) {
   const nextRetryCount = currentRetryCount + 1;
   const isTimeout = isTimeoutError(error);
